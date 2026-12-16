@@ -1,6 +1,6 @@
 # Planinarske staze
 
-Projekat iz predmeta Distribuirani računarski sistemi 2026/2027.
+Projekat iz predmeta Distribuirani računarski sistemi.
 
 | Komponenta | Tehnologija | Adresa |
 |---|---|---|
