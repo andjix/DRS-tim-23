@@ -5,7 +5,7 @@ Projekat iz predmeta Distribuirani računarski sistemi.
 | Komponenta | Tehnologija | Adresa |
 |---|---|---|
 | Client | React + TypeScript (Vite), nginx | http://localhost:3000 |
-| Engine | Python 3.12, Flask | http://localhost:5000 |
+| Engine | Python 3.9, Flask | http://localhost:5000 |
 | Database | MySQL 8.4 | localhost:3307 |
 | Keš | Redis 8 | samo unutar Docker mreže |
 
