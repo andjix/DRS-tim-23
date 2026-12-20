@@ -1,1 +1,1 @@
-"""Ovde idu SQLAlchemy modeli (tabele)."""
+"""SQLAlchemy models (database tables)."""

@@ -1,3 +1,16 @@
+# Shared Engine settings, used by both engine and worker.
+x-engine-env: &engine-env
+  SECRET_KEY: ${SECRET_KEY}
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+  DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}?charset=utf8mb4
+  REDIS_URL: redis://redis:6379/0
+  CORS_ORIGINS: ${CORS_ORIGINS}
+  UPLOAD_FOLDER: /app/uploads
+  MAIL_HOST: ${MAIL_HOST}
+  MAIL_PORT: ${MAIL_PORT}
+  MAIL_USERNAME: ${MAIL_USERNAME}
+  MAIL_PASSWORD: ${MAIL_PASSWORD}
+
 services:
   db:
     image: mysql:8.4
@@ -7,11 +20,11 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
-      - "3307:3306" # HOST:KONTEJNER (3306 na računaru drži lokalni MySQL)
+      - "3307:3306" # HOST:CONTAINER (3306 on the host is used by a local MySQL)
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
-      # 127.0.0.1 a ne localhost: tokom prve inicijalizacije MySQL ne sluša na TCP-u
+      # 127.0.0.1, not localhost: MySQL does not listen on TCP during the first init
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
       interval: 5s
       timeout: 5s
@@ -19,6 +32,8 @@ services:
 
   redis:
     image: redis:8-alpine
+    ports:
+      - "6379:6379" # so the Engine can also be run from PyCharm, outside Docker
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -27,13 +42,22 @@ services:
 
   engine:
     build: ./engine
-    environment:
-      SECRET_KEY: ${SECRET_KEY}
-      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}?charset=utf8mb4
-      REDIS_URL: redis://redis:6379/0
-      CORS_ORIGINS: ${CORS_ORIGINS}
+    environment: *engine-env
     ports:
       - "5000:5000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Separate process for the periodic storm check (same image as the engine).
+  worker:
+    build: ./engine
+    command: ["python", "worker.py"]
+    environment: *engine-env
     depends_on:
       db:
         condition: service_healthy
@@ -52,3 +76,4 @@ services:
 
 volumes:
   db_data:
+  uploads:

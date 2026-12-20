@@ -12,6 +12,9 @@ pymysql = "*"
 cryptography = "*"
 redis = "*"
 gunicorn = "*"
+flask-sock = "*"
+flask-jwt-extended = "*"
+requests = "*"
 
 [dev-packages]
 
