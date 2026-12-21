@@ -10,9 +10,11 @@ export default function Navbar() {
 
   async function handleLogout() {
     setLeaving(true)
+    // Leave a protected page first; otherwise ProtectedRoute would remember it for the next user.
+    navigate('/trails')
     await logout()
     setLeaving(false)
-    navigate('/login')
+    navigate('/login', { replace: true })
   }
 
   return (

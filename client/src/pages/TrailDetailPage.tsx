@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { API_URL, ApiError, getToken } from '../api/client'
+import { API_URL, ApiError } from '../api/client'
 import { addFavorite, deleteTrail, getComments, getTrail, rateTrail, removeFavorite } from '../api/trails'
 import CommentForm from '../components/CommentForm'
 import CommentList from '../components/CommentList'
 import StarRating from '../components/StarRating'
+import { useAuth } from '../context/AuthContext'
 import {
   DIFFICULTY_LABELS,
   FLAG_LABELS,
@@ -21,7 +22,8 @@ const FLAGS = Object.keys(FLAG_LABELS) as (keyof TrailFlags)[]
 export default function TrailDetailPage() {
   const trailId = Number(useParams().id)
   const navigate = useNavigate()
-  const loggedIn = getToken() !== null
+  const { user } = useAuth()
+  const loggedIn = user !== null
 
   const [trail, setTrail] = useState<TrailDetail | null>(null)
   const [comments, setComments] = useState<TrailComment[]>([])
@@ -36,6 +38,7 @@ export default function TrailDetailPage() {
       .then((result) => {
         if (!ignore) {
           setTrail(result)
+          setError(null)
         }
       })
       .catch((reason) => {
@@ -53,7 +56,8 @@ export default function TrailDetailPage() {
     return () => {
       ignore = true
     }
-  }, [trailId])
+    // is_owner, my_rating and is_favorite depend on the user, so a login or logout loads the trail again.
+  }, [trailId, loggedIn])
 
   // Runs one action (rate, favorite, delete) and shows the server message if it fails.
   async function runAction(action: () => Promise<void>) {

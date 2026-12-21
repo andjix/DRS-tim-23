@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import FavoritesPage from './pages/FavoritesPage'
 import HomePage from './pages/HomePage'
@@ -18,10 +19,14 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/trails" element={<TrailsPage />} />
-            <Route path="/trails/new" element={<TrailFormPage />} />
             <Route path="/trails/:id" element={<TrailDetailPage />} />
-            <Route path="/trails/:id/edit" element={<TrailFormPage />} />
-            <Route path="/favorites" element={<FavoritesPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/favorites" element={<FavoritesPage />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={['author']} />}>
+              <Route path="/trails/new" element={<TrailFormPage />} />
+              <Route path="/trails/:id/edit" element={<TrailFormPage />} />
+            </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
