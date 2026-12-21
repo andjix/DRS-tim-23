@@ -1,21 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getToken } from '../api/client'
 import { getFavorites } from '../api/trails'
 import TrailCard from '../components/TrailCard'
 import type { Favorite } from '../types/trail'
 
-// Trails the logged-in user saved as favorites, the newest first.
+// Trails the logged-in user saved as favorites, the newest first (the route is protected in App.tsx).
 export default function FavoritesPage() {
-  const loggedIn = getToken() !== null
   const [favorites, setFavorites] = useState<Favorite[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    // TODO (Ranković, ProtectedRoute): the route will be protected; until then the page checks the token.
-    if (!loggedIn) {
-      return
-    }
     let ignore = false
     getFavorites()
       .then((result) => {
@@ -31,11 +25,7 @@ export default function FavoritesPage() {
     return () => {
       ignore = true
     }
-  }, [loggedIn])
-
-  if (!loggedIn) {
-    return <p>Prijavite se da biste videli omiljene staze.</p>
-  }
+  }, [])
 
   return (
     <>

@@ -16,7 +16,7 @@ EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 EMAIL_MAX_LENGTH = 120
 PASSWORD_MIN_LENGTH = 8
 MIN_AGE_YEARS = 13
-GENDERS = ("male", "female", "other")
+GENDERS = ("male", "female")
 
 REQUIRED = "Polje je obavezno"
 
@@ -142,7 +142,7 @@ def clean_email(data: Dict[str, Any], field: str, errors: Dict[str, str]) -> Opt
     if value is None:
         return None
     if not EMAIL_PATTERN.match(value):
-        errors[field] = "Imejl nije ispravan"
+        errors[field] = "Email nije ispravan"
         return None
     return value.lower()
 

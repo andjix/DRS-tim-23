@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { getToken } from '../api/client'
 import { getTrails } from '../api/trails'
 import TrailCard from '../components/TrailCard'
+import { useAuth } from '../context/AuthContext'
 import type { TrailPage } from '../types/trail'
 
 // List of all trails as cards, 12 per page.
 export default function TrailsPage() {
+  const { hasRole } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const page = Math.max(1, Number(searchParams.get('page')) || 1)
   const [data, setData] = useState<TrailPage | null>(null)
@@ -36,8 +37,7 @@ export default function TrailsPage() {
     <>
       <div className="page-header">
         <h2>Planinarske staze</h2>
-        {/* TODO (Ranković, AuthContext): show only when hasRole('author'). */}
-        {getToken() !== null && (
+        {hasRole('author') && (
           <Link to="/trails/new" className="button">
             Nova staza
           </Link>
