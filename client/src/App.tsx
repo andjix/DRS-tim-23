@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import { AuthProvider } from './context/AuthContext'
 import FavoritesPage from './pages/FavoritesPage'
 import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import TrailDetailPage from './pages/TrailDetailPage'
 import TrailFormPage from './pages/TrailFormPage'
@@ -15,6 +16,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<LoginPage />} />
             <Route path="/trails" element={<TrailsPage />} />
             <Route path="/trails/new" element={<TrailFormPage />} />
             <Route path="/trails/:id" element={<TrailDetailPage />} />
