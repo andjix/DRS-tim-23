@@ -9,6 +9,7 @@ from app.config import Config
 from app.errors import register_error_handlers
 from app.extensions import cors, db, jwt, migrate, redis_client, sock
 from app.models import User  # noqa: F401  (loads every model, so Flask-Migrate sees all tables)
+from app.routes.auth import auth_bp
 from app.routes.health import health_bp
 
 
@@ -26,6 +27,7 @@ def create_app(config: Type[Config] = Config) -> Flask:
     cors.init_app(app, origins=app.config["CORS_ORIGINS"])
 
     app.register_blueprint(health_bp, url_prefix="/api")
+    app.register_blueprint(auth_bp)
 
     register_error_handlers(app)
 
