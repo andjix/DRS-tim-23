@@ -4,6 +4,7 @@ from typing import Type
 
 from flask import Flask
 
+from app.auth.decorators import init_jwt_callbacks
 from app.config import Config
 from app.errors import register_error_handlers
 from app.extensions import cors, db, jwt, migrate, redis_client, sock
@@ -20,6 +21,7 @@ def create_app(config: Type[Config] = Config) -> Flask:
     migrate.init_app(app, db)
     redis_client.init_app(app)
     jwt.init_app(app)
+    init_jwt_callbacks(jwt)
     sock.init_app(app)
     cors.init_app(app, origins=app.config["CORS_ORIGINS"])
 
