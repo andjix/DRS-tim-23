@@ -16,12 +16,26 @@ export function setToken(token: string | null): void {
   }
 }
 
+// Called when the Engine rejects the saved token; AuthContext registers its own function here.
+let onUnauthorized: (() => void) | null = null
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorized = handler
+}
+
 export class ApiError extends Error {
   status: number
+  // Message for each wrong form field; empty when the error is not about the fields.
+  details: Record<string, string>
+  attemptsLeft: number | null
+  retryAfter: number | null
 
-  constructor(status: number, message: string) {
-    super(message)
+  constructor(status: number, body: ApiErrorBody | null) {
+    super(body?.error ?? `Greška ${status}`)
     this.status = status
+    this.details = body?.details ?? {}
+    this.attemptsLeft = body?.attempts_left ?? null
+    this.retryAfter = body?.retry_after ?? null
   }
 }
 
@@ -40,7 +54,13 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   const response = await fetch(`${API_URL}${path}`, { ...options, headers })
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as ApiErrorBody | null
-    throw new ApiError(response.status, body?.error ?? `Greška ${response.status}`)
+    // Expired or logged out token: forget it. A 401 without a token is only a wrong password.
+    // The comparison skips late answers to an old token, so they do not log out a new session.
+    if (response.status === 401 && token !== null && token === getToken()) {
+      setToken(null)
+      onUnauthorized?.()
+    }
+    throw new ApiError(response.status, body)
   }
   if (response.status === 204) {
     return undefined as T
