@@ -8,6 +8,10 @@ export default function Layout() {
         <Link to="/">
           <h1>Planinarske staze</h1>
         </Link>
+        {/* TODO (Ranković, Navbar): temporary links until the shared Navbar exists. */}
+        <nav>
+          <Link to="/trails">Staze</Link>
+        </nav>
       </header>
       <main>
         <Outlet />
