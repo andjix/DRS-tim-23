@@ -6,6 +6,7 @@ import FavoritesPage from './pages/FavoritesPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
+import RegisterPage from './pages/RegisterPage'
 import TrailDetailPage from './pages/TrailDetailPage'
 import TrailFormPage from './pages/TrailFormPage'
 import TrailsPage from './pages/TrailsPage'
@@ -18,6 +19,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
             <Route path="/trails" element={<TrailsPage />} />
             <Route path="/trails/:id" element={<TrailDetailPage />} />
             <Route element={<ProtectedRoute />}>

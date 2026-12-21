@@ -29,7 +29,10 @@ export default function Navbar() {
         {hasRole('author') && <NavLink to="/trails/new">Nova staza</NavLink>}
         {/* TODO (Jeftić, Rodić): admin links (role requests, users) with hasRole('admin'). */}
         {user === null ? (
-          <NavLink to="/login">Prijava</NavLink>
+          <>
+            <NavLink to="/login">Prijava</NavLink>
+            <NavLink to="/register">Registracija</NavLink>
+          </>
         ) : (
           <>
             <NavLink to="/favorites">Omiljene</NavLink>

@@ -1,15 +1,18 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import type { FieldErrors } from '../validation/trail'
 import { validateLogin } from '../validation/user'
 
+// Set by ProtectedRoute (from) and RegisterPage (registeredEmail).
+type LoginState = { from?: string; registeredEmail?: string } | null
+
 // Login form; shows how many attempts are left and how long the account is blocked.
 export default function LoginPage() {
   const { user, login } = useAuth()
-  const location = useLocation()
-  const [email, setEmail] = useState('')
+  const state = useLocation().state as LoginState
+  const [email, setEmail] = useState(state?.registeredEmail ?? '')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
   const [serverError, setServerError] = useState<string | null>(null)
@@ -18,8 +21,7 @@ export default function LoginPage() {
 
   // After the login (or when already logged in): back to the page that asked for it, or to the trails.
   if (user !== null) {
-    const from = (location.state as { from?: string } | null)?.from ?? '/trails'
-    return <Navigate to={from} replace />
+    return <Navigate to={state?.from ?? '/trails'} replace />
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -53,6 +55,7 @@ export default function LoginPage() {
   return (
     <>
       <h2>Prijava</h2>
+      {state?.registeredEmail !== undefined && <p role="status">Nalog je napravljen. Sada se prijavite.</p>}
       <form className="form" onSubmit={handleSubmit} noValidate>
         <label>
           Email
@@ -85,6 +88,9 @@ export default function LoginPage() {
           {sending ? 'Prijavljujem…' : 'Prijavi se'}
         </button>
       </form>
+      <p>
+        Nemate nalog? <Link to="/register">Registrujte se</Link>
+      </p>
     </>
   )
 }

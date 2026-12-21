@@ -2,7 +2,12 @@
 
 export type Role = 'hiker' | 'author' | 'admin'
 
-export type Gender = 'male' | 'female' | 'other'
+export type Gender = 'male' | 'female'
+
+export const GENDER_LABELS: Record<Gender, string> = {
+  male: 'Muški',
+  female: 'Ženski',
+}
 
 export type User = {
   id: number
