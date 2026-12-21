@@ -1,11 +1,11 @@
 """Application factory: creates the Flask app and connects all extensions."""
 
-from typing import Tuple, Type
+from typing import Type
 
-from flask import Flask, Response, jsonify
-from werkzeug.exceptions import HTTPException
+from flask import Flask
 
 from app.config import Config
+from app.errors import register_error_handlers
 from app.extensions import cors, db, jwt, migrate, redis_client, sock
 from app.routes.health import health_bp
 
@@ -24,21 +24,6 @@ def create_app(config: Type[Config] = Config) -> Flask:
 
     app.register_blueprint(health_bp, url_prefix="/api")
 
-    _register_error_handlers(app)
+    register_error_handlers(app)
 
     return app
-
-
-def _register_error_handlers(app: Flask) -> None:
-    """Returns every error as JSON, so the client always gets the same format."""
-
-    @app.errorhandler(HTTPException)
-    def handle_http_error(error: HTTPException) -> Tuple[Response, int]:
-        """Handles 400, 404, 405... raised by Flask."""
-        return jsonify({"error": error.description}), error.code
-
-    @app.errorhandler(Exception)
-    def handle_unexpected_error(error: Exception) -> Tuple[Response, int]:
-        """Handles any unexpected error as 500."""
-        app.logger.exception("Unexpected error: %s", error)
-        return jsonify({"error": "Internal server error"}), 500
