@@ -9,6 +9,7 @@ import click
 from flask import Flask
 
 from app.extensions import db
+from app.seed.trails import seed_trail_activity, seed_trails
 from app.seed.users import seed_users
 
 
@@ -27,7 +28,13 @@ def seed_all() -> None:
     clear_tables()
     users = seed_users()
     click.echo(f"Users: {len(users)}")
-    # Next: seed_trails(users), seed_ratings(...), seed_crossings(...), ...
+    trails = seed_trails(users)
+    click.echo(f"Trails: {len(trails)}")
+    activity = seed_trail_activity(users, trails)
+    click.echo(
+        "Ratings: {ratings}, favorites: {favorites}, comments: {comments}".format(**activity)
+    )
+    # Next: seed_crossings(...), seed_role_requests(...), ...
 
 
 def register_seed_command(app: Flask) -> None:

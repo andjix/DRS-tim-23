@@ -4,3 +4,7 @@ Every model is imported here, so Flask-Migrate sees all tables.
 """
 
 from app.models.user import User  # noqa: F401
+from app.models.trail import Trail, TrailStep  # noqa: F401
+from app.models.rating import Rating  # noqa: F401
+from app.models.favorite import Favorite  # noqa: F401
+from app.models.comment import Comment  # noqa: F401
