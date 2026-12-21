@@ -35,7 +35,8 @@ class Comment(db.Model):
             "text": self.text,
             "image_url": image_url(self.image_path),
             "user": self.user.to_public_dict(),
-            "created_at": self.created_at.isoformat(),
+            # Stored in UTC; "Z" tells the browser that, so it shows the local time.
+            "created_at": self.created_at.isoformat() + "Z",
         }
 
     def __repr__(self) -> str:
