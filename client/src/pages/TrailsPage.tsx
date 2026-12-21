@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { API_URL, getToken } from '../api/client'
+import { getToken } from '../api/client'
 import { getTrails } from '../api/trails'
-import StarRating from '../components/StarRating'
-import { DIFFICULTY_LABELS, formatDuration, type TrailPage } from '../types/trail'
+import TrailCard from '../components/TrailCard'
+import type { TrailPage } from '../types/trail'
 
 // List of all trails as cards, 12 per page.
 export default function TrailsPage() {
@@ -54,26 +54,7 @@ export default function TrailsPage() {
         <>
           <div className="cards">
             {data.items.map((trail) => (
-              <Link key={trail.id} to={`/trails/${trail.id}`} className="card">
-                {trail.image_url !== null && (
-                  <img src={`${API_URL}${trail.image_url}`} alt={trail.name} className="card-image" />
-                )}
-                <h3>{trail.name}</h3>
-                <p className="muted">
-                  {trail.mountain_range} · {DIFFICULTY_LABELS[trail.difficulty]}
-                </p>
-                <p>
-                  {trail.length_km} km · {trail.highest_point_m} m ·{' '}
-                  {formatDuration(trail.estimated_duration_min)}
-                </p>
-                <p>
-                  <StarRating value={trail.avg_rating} />{' '}
-                  {trail.avg_rating === null ? 'bez ocene' : `${trail.avg_rating} (${trail.ratings_count})`}
-                </p>
-                <small className="muted">
-                  Autor: {trail.author.first_name} {trail.author.last_name}
-                </small>
-              </Link>
+              <TrailCard key={trail.id} trail={trail} />
             ))}
           </div>
 

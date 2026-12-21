@@ -27,8 +27,8 @@ export type TrailStep = {
   description: string
 }
 
-// One card in the trail list (Trail.to_summary_dict + rating).
-export type TrailSummary = {
+// Short trail data (Trail.to_summary_dict), e.g. inside a favorite.
+export type TrailBasic = {
   id: number
   name: string
   mountain_range: string
@@ -40,6 +40,10 @@ export type TrailSummary = {
   image_url: string | null
   author: PublicUser
   created_at: string
+}
+
+// One card in the trail list (summary + rating).
+export type TrailSummary = TrailBasic & {
   avg_rating: number | null
   ratings_count: number
 }
@@ -102,7 +106,7 @@ export type FavoriteState = {
 }
 
 export type Favorite = {
-  trail: TrailSummary
+  trail: TrailBasic
   created_at: string
 }
 

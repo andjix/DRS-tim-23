@@ -11,6 +11,7 @@ export default function Layout() {
         {/* TODO (Ranković, Navbar): temporary links until the shared Navbar exists. */}
         <nav>
           <Link to="/trails">Staze</Link>
+          <Link to="/favorites">Omiljene</Link>
         </nav>
       </header>
       <main>
