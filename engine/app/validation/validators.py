@@ -16,7 +16,7 @@ EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 EMAIL_MAX_LENGTH = 120
 PASSWORD_MIN_LENGTH = 8
 MIN_AGE_YEARS = 13
-GENDERS = ("male", "female", "other")
+GENDERS = ("male", "female")
 
 REQUIRED = "Polje je obavezno"
 

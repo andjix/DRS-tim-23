@@ -12,7 +12,7 @@ SEED_PASSWORD = "Planina123"
 
 # email, first name, last name, role, gender, birth date
 _USERS = [
-    ("admin@staze.test", "Admin", "Adminović", ROLE_ADMIN, "other", date(1990, 1, 1)),
+    ("admin@staze.test", "Admin", "Adminović", ROLE_ADMIN, "male", date(1990, 1, 1)),
     ("marko.autor@staze.test", "Marko", "Marković", ROLE_AUTHOR, "male", date(1988, 5, 14)),
     ("jelena.autor@staze.test", "Jelena", "Jovanović", ROLE_AUTHOR, "female", date(1992, 9, 3)),
     ("nikola.autor@staze.test", "Nikola", "Nikolić", ROLE_AUTHOR, "male", date(1985, 11, 22)),
