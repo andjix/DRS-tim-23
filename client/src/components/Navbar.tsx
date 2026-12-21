@@ -1,0 +1,47 @@
+import { useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+
+// Navigation shared by all pages; the links depend on who is logged in and on the role.
+export default function Navbar() {
+  const { user, logout, hasRole } = useAuth()
+  const navigate = useNavigate()
+  const [leaving, setLeaving] = useState(false)
+
+  async function handleLogout() {
+    setLeaving(true)
+    await logout()
+    setLeaving(false)
+    navigate('/login')
+  }
+
+  return (
+    <header>
+      <Link to="/">
+        <h1>Planinarske staze</h1>
+      </Link>
+      <nav>
+        <NavLink to="/trails" end>
+          Staze
+        </NavLink>
+        {hasRole('author') && <NavLink to="/trails/new">Nova staza</NavLink>}
+        {/* TODO (Jeftić, Rodić): admin links (role requests, users) with hasRole('admin'). */}
+        {user === null ? (
+          <NavLink to="/login">Prijava</NavLink>
+        ) : (
+          <>
+            <NavLink to="/favorites">Omiljene</NavLink>
+            {/* TODO (Jeftić): <NotificationBell />. */}
+            {/* TODO (Rodić): turn the name into a link to the profile page. */}
+            <span className="muted">
+              {user.first_name} {user.last_name}
+            </span>
+            <button type="button" onClick={handleLogout} disabled={leaving}>
+              Odjavi se
+            </button>
+          </>
+        )}
+      </nav>
+    </header>
+  )
+}

@@ -11,9 +11,10 @@ main {
   padding: 0 1rem;
 }
 
-/* Header and temporary navigation */
+/* Header and navigation */
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   max-width: 60rem;
@@ -28,7 +29,15 @@ header a {
 
 header nav {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 1rem;
+}
+
+/* NavLink adds the class "active" to the link of the open page. */
+header nav a.active {
+  color: #2f6b47;
+  font-weight: 600;
 }
 
 /* Shared helpers */
