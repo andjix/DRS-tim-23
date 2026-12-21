@@ -7,6 +7,7 @@ from flask import Flask
 from app.config import Config
 from app.errors import register_error_handlers
 from app.extensions import cors, db, jwt, migrate, redis_client, sock
+from app.models import User  # noqa: F401  (loads every model, so Flask-Migrate sees all tables)
 from app.routes.health import health_bp
 
 
