@@ -142,7 +142,7 @@ def clean_email(data: Dict[str, Any], field: str, errors: Dict[str, str]) -> Opt
     if value is None:
         return None
     if not EMAIL_PATTERN.match(value):
-        errors[field] = "Imejl nije ispravan"
+        errors[field] = "Email nije ispravan"
         return None
     return value.lower()
 

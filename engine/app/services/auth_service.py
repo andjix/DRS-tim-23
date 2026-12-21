@@ -18,7 +18,7 @@ from app.errors import ApiError
 from app.extensions import db
 from app.models.user import ROLE_HIKER, User
 
-WRONG_CREDENTIALS = "Pogrešan imejl ili lozinka"
+WRONG_CREDENTIALS = "Pogrešan email ili lozinka"
 
 
 class AuthService:
@@ -33,7 +33,7 @@ class AuthService:
     def register(self, data: Dict[str, Any]) -> User:
         """Creates a new user with the hiker role (data is already validated)."""
         if User.query.filter_by(email=data["email"]).first() is not None:
-            raise ApiError("Imejl je već zauzet", 409, details={"email": "Imejl je već zauzet"})
+            raise ApiError("Email je već zauzet", 409, details={"email": "Email je već zauzet"})
 
         user = User(
             first_name=data["first_name"],
@@ -53,7 +53,7 @@ class AuthService:
         except IntegrityError:
             # Two registrations with the same email at the same time: the unique index stops the second one.
             db.session.rollback()
-            raise ApiError("Imejl je već zauzet", 409, details={"email": "Imejl je već zauzet"})
+            raise ApiError("Email je već zauzet", 409, details={"email": "Email je već zauzet"})
         return user
 
     def login(self, email: str, password: str) -> Dict[str, Any]:
