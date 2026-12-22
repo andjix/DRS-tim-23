@@ -57,6 +57,10 @@ class Config:
     MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
     # The sender is the Gmail account itself, unless another address is set.
     MAIL_FROM = os.environ.get("MAIL_FROM") or MAIL_USERNAME
+    MAIL_TIMEOUT_SECONDS = _int("MAIL_TIMEOUT_SECONDS", 10)
+    # A failed email is tried again after a pause, then it goes to the list of failed emails.
+    MAIL_MAX_ATTEMPTS = _int("MAIL_MAX_ATTEMPTS", 3)
+    MAIL_RETRY_SECONDS = _int("MAIL_RETRY_SECONDS", 10)
 
     # Login blocking: 3 failed attempts block the account for 15 minutes.
     LOGIN_MAX_ATTEMPTS = _int("LOGIN_MAX_ATTEMPTS", 3)

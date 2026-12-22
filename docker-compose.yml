@@ -56,7 +56,7 @@ services:
       redis:
         condition: service_healthy
 
-  # Separate process for the periodic storm check (same image as the engine).
+  # Background processes: sending emails and the storm check (same image as the engine).
   worker:
     build: ./engine
     command: ["python", "worker.py"]
