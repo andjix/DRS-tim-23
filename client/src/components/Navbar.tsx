@@ -27,7 +27,8 @@ export default function Navbar() {
           Staze
         </NavLink>
         {hasRole('author') && <NavLink to="/trails/new">Nova staza</NavLink>}
-        {/* TODO (Jeftić, Rodić): admin links (role requests, users) with hasRole('admin'). */}
+        {hasRole('admin') && <NavLink to="/admin/role-requests">Zahtevi</NavLink>}
+        {/* TODO (Rodić): admin link to the users page with hasRole('admin'). */}
         {user === null ? (
           <>
             <NavLink to="/login">Prijava</NavLink>
