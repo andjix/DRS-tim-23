@@ -8,3 +8,4 @@ from app.models.trail import Trail, TrailStep  # noqa: F401
 from app.models.rating import Rating  # noqa: F401
 from app.models.favorite import Favorite  # noqa: F401
 from app.models.comment import Comment  # noqa: F401
+from app.models.role_request import RoleRequest  # noqa: F401
