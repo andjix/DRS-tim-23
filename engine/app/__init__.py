@@ -15,6 +15,7 @@ from app.routes.health import health_bp
 from app.routes.role_requests import admin_role_requests_bp, role_requests_bp
 from app.routes.trails import trails_bp
 from app.seed import register_seed_command
+from app.websocket import ws  # noqa: F401  (registers the /ws route on sock before init_app)
 
 
 def create_app(config: Type[Config] = Config) -> Flask:

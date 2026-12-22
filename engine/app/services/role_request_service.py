@@ -17,11 +17,12 @@ from app.models.role_request import (
     STATUS_REJECTED,
     RoleRequest,
 )
-from app.models.user import ROLE_AUTHOR, User
+from app.models.user import ROLE_ADMIN, ROLE_AUTHOR, User
+from app.websocket.events import publish_to_role, publish_to_users
 
 
 class RoleRequestService:
-    """Creating, listing and deciding requests for the author role."""
+    """Creating, listing and deciding requests for the author role (with real-time events)."""
 
     def create_request(self, user: User) -> RoleRequest:
         """Saves a new pending request; 409 if the user already has one."""
@@ -38,6 +39,8 @@ class RoleRequestService:
         role_request = RoleRequest(user_id=user.id, status=STATUS_PENDING)
         db.session.add(role_request)
         db.session.commit()
+        # After the commit, so the admin never sees a request that was not saved.
+        publish_to_role(ROLE_ADMIN, "role_request_created", role_request.to_admin_dict())
         return role_request
 
     def my_latest(self, user: User) -> Optional[RoleRequest]:
@@ -85,4 +88,5 @@ class RoleRequestService:
         role_request.decided_by = admin.id
         role_request.decided_at = datetime.utcnow()
         db.session.commit()
+        publish_to_users([role_request.user_id], "role_request_decided", role_request.to_dict())
         return role_request
