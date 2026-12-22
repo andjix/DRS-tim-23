@@ -10,6 +10,7 @@ from app.errors import register_error_handlers
 from app.extensions import cors, db, jwt, migrate, redis_client, sock
 from app.models import User  # noqa: F401  (loads every model, so Flask-Migrate sees all tables)
 from app.routes.auth import auth_bp
+from app.routes.admin import admin_bp
 from app.routes.favorites import favorites_bp
 from app.routes.health import health_bp
 from app.routes.trails import trails_bp
@@ -37,6 +38,7 @@ def create_app(config: Type[Config] = Config) -> Flask:
     app.register_blueprint(favorites_bp)
     app.register_blueprint(uploads_bp)
     app.register_blueprint(users_bp)
+    app.register_blueprint(admin_bp)
 
     register_error_handlers(app)
     register_seed_command(app)
