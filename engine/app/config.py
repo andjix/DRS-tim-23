@@ -41,6 +41,9 @@ class Config:
     # Allowed client addresses (CORS), comma separated.
     CORS_ORIGINS = _list("CORS_ORIGINS", "http://localhost:3000,http://localhost:5173")
 
+    # WebSocket: the server pings every browser, so a dead connection is noticed and removed.
+    SOCK_SERVER_OPTIONS = {"ping_interval": _int("WS_PING_SECONDS", 25)}
+
     # Images are stored on the server (Docker volume), the database keeps only the path.
     UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", "uploads")
     MAX_CONTENT_LENGTH = _int("MAX_UPLOAD_MB", 5) * 1024 * 1024
