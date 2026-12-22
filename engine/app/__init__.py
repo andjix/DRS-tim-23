@@ -13,6 +13,7 @@ from app.routes.auth import auth_bp
 from app.routes.favorites import favorites_bp
 from app.routes.health import health_bp
 from app.routes.trails import trails_bp
+from app.routes.uploads import uploads_bp
 from app.seed import register_seed_command
 
 
@@ -33,6 +34,7 @@ def create_app(config: Type[Config] = Config) -> Flask:
     app.register_blueprint(auth_bp)
     app.register_blueprint(trails_bp)
     app.register_blueprint(favorites_bp)
+    app.register_blueprint(uploads_bp)
 
     register_error_handlers(app)
     register_seed_command(app)
