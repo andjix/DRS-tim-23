@@ -11,7 +11,7 @@ import RegisterPage from './pages/RegisterPage'
 import TrailDetailPage from './pages/TrailDetailPage'
 import TrailFormPage from './pages/TrailFormPage'
 import TrailsPage from './pages/TrailsPage'
-
+import UsersPage from './pages/admin/UsersPage'
 export default function App() {
   return (
     <BrowserRouter>
@@ -31,6 +31,9 @@ export default function App() {
             <Route element={<ProtectedRoute roles={['author']} />}>
               <Route path="/trails/new" element={<TrailFormPage />} />
               <Route path="/trails/:id/edit" element={<TrailFormPage />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={['admin']} />}>
+                <Route path="/admin/users" element={<UsersPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>

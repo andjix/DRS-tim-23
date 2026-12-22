@@ -278,3 +278,16 @@ button.danger {
     object-fit: cover;
     border-radius: 0.5rem;
 }
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.table th,
+.table td {
+    padding: 0.5rem;
+    border-bottom: 1px solid #d8ddd5;
+    text-align: left;
+}
