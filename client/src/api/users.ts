@@ -13,3 +13,7 @@ export function getMe(): Promise<User> {
 export function updateMe(data: ProfileInput): Promise<User> {
     return apiFetch<User>('/api/users/me', { method: 'PUT', body: JSON.stringify(data) })
 }
+
+export function setProfileImage(imagePath: string | null): Promise<User> {
+    return apiFetch<User>('/api/users/me/image', { method: 'PUT', body: JSON.stringify({ image_path: imagePath }) })
+}

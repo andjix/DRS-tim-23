@@ -262,3 +262,19 @@ button.danger {
   border: 1px dashed #b9c2b6;
   border-radius: 0.4rem;
 }
+
+/* Image upload */
+.image-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.image-upload img {
+    width: 10rem;
+    height: 10rem;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}

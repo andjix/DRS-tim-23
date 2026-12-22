@@ -1,11 +1,13 @@
 ﻿import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../api/client'
-import { getMe, updateMe } from '../api/users'
+import { getMe, setProfileImage, updateMe } from '../api/users'
 import Field from '../components/Field'
 import { useAuth } from '../context/AuthContext'
 import { GENDER_LABELS, type Gender, type User } from '../types/user'
 import type { FieldErrors } from '../validation/trail'
 import { checkEmail, checkProfileFields, todayText, type ProfileFields } from '../validation/user'
+import type { UploadedImage } from '../api/uploads'
+import ImageUpload from '../components/ImageUpload'
 
 const GENDERS = Object.keys(GENDER_LABELS) as Gender[]
 
@@ -32,13 +34,15 @@ export default function ProfilePage() {
   const [serverError, setServerError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [imageUrl, setImageUrl] = useState<string | null>(null)
 
   useEffect(() => {
     let ignore = false
     getMe()
       .then((me) => {
         if (!ignore) {
-          setForm(formFromUser(me))
+            setForm(formFromUser(me))
+            setImageUrl(me.image_url)
         }
       })
       .catch(() => {
@@ -58,6 +62,12 @@ export default function ProfilePage() {
   function setField(field: keyof ProfileForm, value: string) {
     setForm((current) => (current === null ? current : { ...current, [field]: value }))
     setMessage(null)
+  }
+
+  async function handleImage(image: UploadedImage | null) {
+    const saved = await setProfileImage(image === null ? null : image.path)
+    setImageUrl(saved.image_url)
+    await refreshRole().catch(() => undefined)
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -98,7 +108,8 @@ export default function ProfilePage() {
   return (
     <>
       <h2>Moj profil</h2>
-      {/* TODO (Jeftić): <RoleRequestButton /> - request for the author role. */}
+          {/* TODO (Jeftić): <RoleRequestButton /> - request for the author role. */}
+      <ImageUpload label="Slika profila" imageUrl={imageUrl} onChange={handleImage} />
       <form className="form" onSubmit={handleSubmit} noValidate>
         <Field label="Ime" error={errors.first_name}>
           <input value={form.first_name} maxLength={50} onChange={(e) => setField('first_name', e.target.value)} />
