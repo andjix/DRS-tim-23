@@ -12,4 +12,5 @@ COPY . .
 
 EXPOSE 5000
 # Jedan worker sa više niti: WebSocket konekcije moraju ostati u istom procesu.
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "50", "wsgi:app"]
+# Migrations run first, so every computer has the same tables. "exec" makes gunicorn the main process.
+CMD ["sh", "-c", "flask db upgrade && exec gunicorn --bind 0.0.0.0:5000 --workers 1 --threads 50 wsgi:app"]
