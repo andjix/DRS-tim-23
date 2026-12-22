@@ -18,7 +18,10 @@ from app.models.role_request import (
     RoleRequest,
 )
 from app.models.user import ROLE_ADMIN, ROLE_AUTHOR, User
+from app.services.email_queue import enqueue_email
 from app.websocket.events import publish_to_role, publish_to_users
+
+DECISION_EMAIL_SUBJECT = "Odluka o zahtevu za ulogu autora"
 
 
 class RoleRequestService:
@@ -89,4 +92,22 @@ class RoleRequestService:
         role_request.decided_at = datetime.utcnow()
         db.session.commit()
         publish_to_users([role_request.user_id], "role_request_decided", role_request.to_dict())
+        # Only puts the email in the queue; the worker process sends it.
+        enqueue_email(
+            role_request.user.email,
+            DECISION_EMAIL_SUBJECT,
+            RoleRequestService._decision_email_body(role_request),
+        )
         return role_request
+
+    @staticmethod
+    def _decision_email_body(role_request: RoleRequest) -> str:
+        """Text of the email about the decision; a rejection contains the reason."""
+        if role_request.status == STATUS_APPROVED:
+            decision = "Vaš zahtev je odobren. Sada ste autor i možete da objavljujete staze."
+        else:
+            decision = (
+                "Vaš zahtev za ulogu autora je odbijen.\n"
+                f"Razlog: {role_request.rejection_reason}"
+            )
+        return f"Zdravo {role_request.user.first_name},\n\n{decision}\n\nPlaninarske staze"
