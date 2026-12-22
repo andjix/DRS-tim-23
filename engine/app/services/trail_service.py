@@ -10,16 +10,22 @@ from sqlalchemy import func
 
 from app.errors import ApiError
 from app.extensions import db
+from app.models.comment import Comment
 from app.models.favorite import Favorite
 from app.models.rating import Rating
 from app.models.trail import Trail, TrailStep
 from app.models.user import User
+from app.services.upload_service import UploadService
 
 TRAILS_PER_PAGE = 12
 
 
 class TrailService:
     """Trail CRUD. Only the user who published a trail may edit or delete it (not even the admin)."""
+
+    def __init__(self, upload_service: Optional[UploadService] = None) -> None:
+        """The upload service is needed only for update and delete (they remove old images)."""
+        self.upload_service = upload_service
 
     def create(self, author: User, data: Dict[str, Any]) -> Trail:
         """Creates a new trail with its steps (data is already validated)."""
@@ -40,12 +46,14 @@ class TrailService:
         steps = fields.pop("steps")
         coordinates_changed = self._coordinates_changed(trail, fields["peak_lat"], fields["peak_lon"])
         old_lat, old_lon = float(trail.peak_lat), float(trail.peak_lon)
+        old_image = trail.image_path 
 
         for name, value in fields.items():
             setattr(trail, name, value)
         # Old steps are removed from the list, so "delete-orphan" deletes them from the database.
         trail.steps = self._build_steps(steps)
         db.session.commit()
+        self._delete_images([old_image])  
 
         if coordinates_changed:
             # TODO (Ranković, weather_service): invalidate_weather(old_lat, old_lon) - the only case
@@ -57,9 +65,18 @@ class TrailService:
         """Deletes the trail; steps, ratings, favorites and comments go with it (ON DELETE CASCADE)."""
         trail = self.get_trail(trail_id)
         self._check_owner(trail, user)
-        # TODO (Rodić, upload_service): delete_upload(trail.image_path) after the commit.
+        comments = Comment.query.filter_by(trail_id=trail.id).all()
+        images = [trail.image_path] + [comment.image_path for comment in comments]
         db.session.delete(trail)
         db.session.commit()
+        self._delete_images(images)
+
+    def _delete_images(self, paths: List[Optional[str]]) -> None:
+        """Removes images from the disk that nothing uses anymore."""
+        if self.upload_service is None:
+            return
+        for path in paths:
+            self.upload_service.delete_upload(path)
 
     def get_trail(self, trail_id: int) -> Trail:
         """Returns the trail or raises 404."""

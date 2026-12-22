@@ -3,6 +3,8 @@ import { ApiError } from '../api/client'
 import { createComment } from '../api/trails'
 import type { TrailComment } from '../types/trail'
 import { validateComment, type FieldErrors } from '../validation/trail'
+import type { UploadedImage } from '../api/uploads'
+import ImageUpload from './ImageUpload'
 
 type Props = {
   trailId: number
@@ -13,14 +15,14 @@ type Props = {
 export default function CommentForm({ trailId, onCreated }: Props) {
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
+  const [image, setImage] = useState<UploadedImage | null>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    // TODO (Rodić, ImageUpload): optional image; send the returned path as image_path.
-    const data = { title: title.trim(), text: text.trim(), image_path: null }
+    const data = { title: title.trim(), text: text.trim(), image_path: image === null ? null : image.path }
     const found = validateComment(data)
     setErrors(found)
     setServerError(null)
@@ -33,6 +35,7 @@ export default function CommentForm({ trailId, onCreated }: Props) {
       const comment = await createComment(trailId, data)
       setTitle('')
       setText('')
+      setImage(null)
       onCreated(comment)
     } catch (error) {
       setServerError(error instanceof ApiError ? error.message : 'Komentar nije sačuvan')
@@ -53,6 +56,7 @@ export default function CommentForm({ trailId, onCreated }: Props) {
         <textarea value={text} rows={3} maxLength={2000} onChange={(event) => setText(event.target.value)} />
         {errors.text && <span className="error">{errors.text}</span>}
       </label>
+      <ImageUpload label="Slika sa staze (opciono)" imageUrl={image === null ? null : image.url} onChange={setImage} />
       {serverError !== null && <p className="error">{serverError}</p>}
       <button type="submit" disabled={sending}>
         {sending ? 'Šaljem…' : 'Ostavi komentar'}

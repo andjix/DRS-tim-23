@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { createTrail, getTrail, updateTrail } from '../api/trails'
+import ImageUpload from '../components/ImageUpload'
 import {
   DIFFICULTY_LABELS,
   FLAG_LABELS,
@@ -343,7 +344,8 @@ export default function TrailFormPage() {
           ))}
         </fieldset>
 
-        {/* TODO (Rodić, ImageUpload): trail image; the returned path goes into form.image_path. */}
+        <ImageUpload label="Slika staze" imageUrl={form.image_path === null ? null : `/api/uploads/${form.image_path}`}
+       onChange={(image) => setField('image_path', image === null ? null : image.path)} />
 
         <fieldset>
           <legend>Opis rute po deonicama</legend>
