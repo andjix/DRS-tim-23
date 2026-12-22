@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { ApiError } from '../api/client'
 import { createRoleRequest, getMyRoleRequest } from '../api/roleRequests'
 import { useAuth } from '../context/AuthContext'
+import { useRealtime } from '../context/RealtimeContext'
 import type { RoleRequest } from '../types/roleRequest'
 
 // Request for the author role: the button, the status and the rejection reason.
 // Shows nothing to authors and admins, so it can stand on any page (e.g. on the profile).
 export default function RoleRequestButton() {
   const { hasRole, refreshRole } = useAuth()
+  const { subscribe } = useRealtime()
   const isHiker = hasRole('hiker')
   // undefined = still loading, null = no request was ever sent.
   const [request, setRequest] = useState<RoleRequest | null | undefined>(undefined)
@@ -44,6 +46,17 @@ export default function RoleRequestButton() {
       ignore = true
     }
   }, [isHiker, refreshRole])
+
+  // The decision comes live; the new role after an approval is taken by RoleDecisionNotice.
+  useEffect(
+    () =>
+      subscribe('role_request_decided', (decided) => {
+        if (decided.status === 'rejected') {
+          setRequest(decided)
+        }
+      }),
+    [subscribe],
+  )
 
   async function handleSend() {
     setSending(true)
