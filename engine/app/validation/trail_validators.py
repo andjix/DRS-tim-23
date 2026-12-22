@@ -5,9 +5,10 @@ the error format are the same as in the rest of the API.
 """
 
 from typing import Any, Dict, List, Optional
-
+from flask import current_app
 from app.models.rating import RATING_MAX, RATING_MIN
 from app.models.trail import DIFFICULTIES, TRAIL_TYPES
+from app.services.upload_service import UploadService
 from app.validation.validators import (
     clean_bool,
     clean_choice,
@@ -31,7 +32,9 @@ def clean_image_path(data: Dict[str, Any], field: str, errors: Dict[str, str]) -
     if "/" in value or "\\" in value or ".." in value:
         errors[field] = "Putanja slike nije ispravna"
         return None
-    # TODO (Rodić, upload_service): check that the file exists with image_exists(value).
+    if not UploadService(current_app.config["UPLOAD_FOLDER"]).image_exists(value):
+        errors[field] = "Slika ne postoji"
+        return None
     return value
 
 

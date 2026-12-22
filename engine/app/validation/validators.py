@@ -211,3 +211,11 @@ def validate_login(data: Dict[str, Any]) -> Dict[str, str]:
         errors["password"] = REQUIRED
     raise_if_errors(errors)
     return {"email": email.lower(), "password": password}
+
+def validate_profile(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Validates the profile edit: the registration fields without the password."""
+    errors: Dict[str, str] = {}
+    cleaned = validate_profile_fields(data, errors)
+    cleaned["email"] = clean_email(data, "email", errors)
+    raise_if_errors(errors)
+    return cleaned

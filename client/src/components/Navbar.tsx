@@ -29,7 +29,7 @@ export default function Navbar() {
         {hasRole('author') && <NavLink to="/trails/new">Nova staza</NavLink>}
         {hasRole('hiker') && <NavLink to="/become-author">Postani autor</NavLink>}
         {hasRole('admin') && <NavLink to="/admin/role-requests">Zahtevi</NavLink>}
-        {/* TODO (Rodić): admin link to the users page with hasRole('admin'). */}
+        {hasRole('admin') && <NavLink to="/admin/users">Korisnici</NavLink>}
         {user === null ? (
           <>
             <NavLink to="/login">Prijava</NavLink>
@@ -39,10 +39,9 @@ export default function Navbar() {
           <>
             <NavLink to="/favorites">Omiljene</NavLink>
             {/* TODO (Jeftić): <NotificationBell />. */}
-            {/* TODO (Rodić): turn the name into a link to the profile page. */}
-            <span className="muted">
-              {user.first_name} {user.last_name}
-            </span>
+                <NavLink to="/profile">
+                    {user.first_name} {user.last_name}
+                </NavLink>
             <button type="button" onClick={handleLogout} disabled={leaving}>
               Odjavi se
             </button>

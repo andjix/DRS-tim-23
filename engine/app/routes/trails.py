@@ -2,7 +2,7 @@
 
 from typing import Optional, Tuple
 
-from flask import Blueprint, Response, jsonify, request
+from flask import Blueprint, Response, current_app, jsonify, request
 from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
 from flask_jwt_extended.exceptions import JWTExtendedException
 from jwt.exceptions import PyJWTError
@@ -14,6 +14,7 @@ from app.services.comment_service import CommentService
 from app.services.favorite_service import FavoriteService
 from app.services.rating_service import RatingService
 from app.services.trail_service import TrailService
+from app.services.upload_service import UploadService
 from app.validation.trail_validators import (
     validate_comment,
     validate_page,
@@ -43,6 +44,11 @@ def _optional_user() -> Optional[User]:
         return None
 
 
+def _trail_service_with_uploads() -> TrailService:
+    """Trail service that can also delete images."""
+    return TrailService(UploadService(current_app.config["UPLOAD_FOLDER"]))
+
+
 @trails_bp.route("", methods=["GET"])
 def list_trails() -> Tuple[Response, int]:
     """One page of trails: {items, page, pages, total}."""
@@ -70,7 +76,7 @@ def create_trail() -> Tuple[Response, int]:
 def update_trail(trail_id: int) -> Tuple[Response, int]:
     """Replaces the trail data; only the author of this trail (403 otherwise)."""
     data = validate_trail(request.get_json(silent=True) or {})
-    trail = TrailService().update(get_current_user(), trail_id, data)
+    trail = _trail_service_with_uploads().update(get_current_user(), trail_id, data)
     return jsonify(trail.to_dict()), 200
 
 
@@ -78,7 +84,7 @@ def update_trail(trail_id: int) -> Tuple[Response, int]:
 @login_required
 def delete_trail(trail_id: int) -> Tuple[str, int]:
     """Deletes the trail; only the author of this trail (403 otherwise)."""
-    TrailService().delete(get_current_user(), trail_id)
+    _trail_service_with_uploads().delete(get_current_user(), trail_id)
     return "", 204
 
 
