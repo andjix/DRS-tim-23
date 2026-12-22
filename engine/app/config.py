@@ -48,12 +48,15 @@ class Config:
     UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", "uploads")
     MAX_CONTENT_LENGTH = _int("MAX_UPLOAD_MB", 5) * 1024 * 1024
 
-    # Email over SMTP (Mailtrap sandbox).
-    MAIL_HOST = os.environ.get("MAIL_HOST", "sandbox.smtp.mailtrap.io")
-    MAIL_PORT = _int("MAIL_PORT", 2525)
+    # Email over SMTP (Gmail with an app password, STARTTLS on port 587).
+    # MAIL_BACKEND: "smtp" really sends, "console" only logs the message (development).
+    MAIL_BACKEND = os.environ.get("MAIL_BACKEND", "smtp")
+    MAIL_HOST = os.environ.get("MAIL_HOST", "smtp.gmail.com")
+    MAIL_PORT = _int("MAIL_PORT", 587)
     MAIL_USERNAME = os.environ.get("MAIL_USERNAME", "")
     MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
-    MAIL_FROM = os.environ.get("MAIL_FROM", "no-reply@planinarske-staze.local")
+    # The sender is the Gmail account itself, unless another address is set.
+    MAIL_FROM = os.environ.get("MAIL_FROM") or MAIL_USERNAME
 
     # Login blocking: 3 failed attempts block the account for 15 minutes.
     LOGIN_MAX_ATTEMPTS = _int("LOGIN_MAX_ATTEMPTS", 3)
