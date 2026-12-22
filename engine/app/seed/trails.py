@@ -3,7 +3,7 @@
 Ratings are chosen on purpose: two trails have the same average rating and a
 different number of favorites (tie rule of the popular trails list), and one
 trail has no rating at all (it does not enter the popular list).
-Authors never rate their own trails. No images: they come with the upload part.
+Authors never rate their own trails. Trail images are in app/seed/images.
 """
 
 from typing import Any, Dict, List, Tuple
@@ -14,6 +14,7 @@ from app.models.favorite import Favorite
 from app.models.rating import Rating
 from app.models.trail import Trail, TrailStep
 from app.models.user import User
+from app.seed.images import copy_seed_image
 
 MARKO = "marko.autor@staze.test"
 JELENA = "jelena.autor@staze.test"
@@ -270,6 +271,7 @@ def seed_trails(users: Dict[str, User]) -> Dict[str, Trail]:
             difficulty=item["difficulty"],
             group_size=item["group_size"],
             equipment=item["equipment"],
+            image_path=copy_seed_image(f"{item['key']}.jpg"),
             **item["flags"],
         )
         trail.steps = [
