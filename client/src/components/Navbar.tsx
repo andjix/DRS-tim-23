@@ -37,10 +37,9 @@ export default function Navbar() {
           <>
             <NavLink to="/favorites">Omiljene</NavLink>
             {/* TODO (Jeftić): <NotificationBell />. */}
-            {/* TODO (Rodić): turn the name into a link to the profile page. */}
-            <span className="muted">
-              {user.first_name} {user.last_name}
-            </span>
+                <NavLink to="/profile">
+                    {user.first_name} {user.last_name}
+                </NavLink>
             <button type="button" onClick={handleLogout} disabled={leaving}>
               Odjavi se
             </button>
