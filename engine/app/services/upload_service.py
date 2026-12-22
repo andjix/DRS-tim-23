@@ -8,6 +8,9 @@ from typing import Dict, Optional
 from werkzeug.datastructures import FileStorage
 
 from app.errors import ApiError
+from app.models.comment import Comment
+from app.models.trail import Trail
+from app.models.user import User
 
 logger = logging.getLogger(__name__)
 
@@ -49,10 +52,19 @@ class UploadService:
         return os.path.isfile(os.path.join(self.upload_folder, path))
 
     def delete_upload(self, path: Optional[str]) -> None:
-        """Deletes the image if it exists; a failure is only logged."""
-        if not path or not self.image_exists(path):
+        """Deletes an image that nothing uses anymore; call it after the database commit."""
+        if not path or not self.image_exists(path) or self._is_used(path):
             return
         try:
             os.remove(os.path.join(self.upload_folder, path))
         except OSError:
             logger.exception("Image %s was not deleted", path)
+
+    @staticmethod
+    def _is_used(path: str) -> bool:
+        """True if a user, a trail or a comment still points to the image."""
+        return (
+            User.query.filter_by(profile_image_path=path).first() is not None
+            or Trail.query.filter_by(image_path=path).first() is not None
+            or Comment.query.filter_by(image_path=path).first() is not None
+        )
