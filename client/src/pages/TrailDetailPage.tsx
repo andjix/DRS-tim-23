@@ -5,6 +5,7 @@ import { addFavorite, deleteTrail, getComments, getTrail, rateTrail, removeFavor
 import CommentForm from '../components/CommentForm'
 import CommentList from '../components/CommentList'
 import StarRating from '../components/StarRating'
+import WeatherPanel from '../components/WeatherPanel'
 import { useAuth } from '../context/AuthContext'
 import {
   DIFFICULTY_LABELS,
@@ -190,7 +191,8 @@ export default function TrailDetailPage() {
         {actionError !== null && <p className="error">{actionError}</p>}
       </section>
 
-      {/* TODO (Ranković): <WeatherPanel trailId={trail.id} /> - weather on the peak. */}
+      <WeatherPanel trailId={trail.id} />
+
       {/* TODO (Rodić): <FollowButton trailId={trail.id} /> and <CrossingsSection trailId={trail.id} />. */}
 
       <section>
