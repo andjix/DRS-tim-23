@@ -2,6 +2,7 @@
 
 Only the Engine calls the weather API, never the client. The forecast is kept in
 Redis twice: a fresh copy (30 min) and a backup copy (6 h) for when the API is down.
+The circuit breaker stops the calls for a while if the API keeps failing.
 """
 
 import json
@@ -13,6 +14,7 @@ import requests
 from redis.exceptions import RedisError
 
 from app.cache import keys
+from app.cache.circuit_breaker import CircuitBreaker, CircuitOpenError
 from app.extensions import redis_client
 
 logger = logging.getLogger(__name__)
@@ -40,6 +42,7 @@ class WeatherService:
         self,
         redis_conn: redis.Redis,
         http_client: Any,
+        breaker: CircuitBreaker,
         api_url: str,
         timeout_seconds: int,
         cache_ttl_seconds: int,
@@ -48,6 +51,7 @@ class WeatherService:
         """Receives Redis and the HTTP client (the requests module), so a test can pass fake ones."""
         self.redis_conn = redis_conn
         self.http_client = http_client
+        self.breaker = breaker
         self.api_url = api_url
         self.timeout_seconds = timeout_seconds
         self.cache_ttl_seconds = cache_ttl_seconds
@@ -63,9 +67,13 @@ class WeatherService:
             return {"available": True, "source": "cache", "stale": False, **cached}
 
         try:
-            forecast = self._fetch(lat, lon)
+            forecast = self.breaker.call(self._fetch, lat, lon)
         except WeatherApiError as e:
             logger.warning("Weather API is not available: %s", e)
+            return self._from_backup(lat, lon)
+        except CircuitOpenError as e:
+            # The API was not called at all, so the visitor does not wait for a timeout.
+            logger.info("Weather API was skipped: %s", e)
             return self._from_backup(lat, lon)
 
         self._save(lat, lon, forecast)
@@ -163,11 +171,21 @@ class WeatherService:
         return None if meters is None else round(meters / 1000, 1)
 
 
+def create_weather_breaker(config: Mapping[str, Any]) -> CircuitBreaker:
+    """Builds the circuit breaker of the weather API from the configuration."""
+    return CircuitBreaker(
+        redis_conn=redis_client.conn,
+        failure_threshold=config["BREAKER_FAILURE_THRESHOLD"],
+        open_seconds=config["BREAKER_OPEN_SECONDS"],
+    )
+
+
 def create_weather_service(config: Mapping[str, Any]) -> WeatherService:
     """Builds the service from the application configuration (used by the routes)."""
     return WeatherService(
         redis_conn=redis_client.conn,
         http_client=requests,
+        breaker=create_weather_breaker(config),
         api_url=config["WEATHER_API_URL"],
         timeout_seconds=config["WEATHER_API_TIMEOUT_SECONDS"],
         cache_ttl_seconds=config["WEATHER_CACHE_TTL_SECONDS"],

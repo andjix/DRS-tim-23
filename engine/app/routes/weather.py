@@ -4,9 +4,11 @@ from typing import Tuple
 
 from flask import Blueprint, Response, current_app, jsonify
 
+from app.auth.decorators import role_required
 from app.extensions import db
+from app.models.user import ROLE_ADMIN
 from app.services.trail_service import TrailService
-from app.services.weather_service import create_weather_service
+from app.services.weather_service import create_weather_breaker, create_weather_service
 
 weather_bp = Blueprint("weather", __name__, url_prefix="/api")
 
@@ -20,3 +22,10 @@ def get_trail_weather(trail_id: int) -> Tuple[Response, int]:
     # the weather API does not take connections from other requests.
     db.session.close()
     return jsonify(create_weather_service(current_app.config).get_forecast(lat, lon)), 200
+
+
+@weather_bp.route("/weather/breaker", methods=["GET"])
+@role_required(ROLE_ADMIN)
+def get_breaker_status() -> Tuple[Response, int]:
+    """State of the weather circuit breaker (administrator only)."""
+    return jsonify(create_weather_breaker(current_app.config).status()), 200
