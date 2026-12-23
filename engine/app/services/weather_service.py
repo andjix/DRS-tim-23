@@ -1,16 +1,24 @@
 """Weather on the highest point of a trail (Open-Meteo, no API key).
 
-Only the Engine calls the weather API, never the client.
+Only the Engine calls the weather API, never the client. The forecast is kept in
+Redis twice: a fresh copy (30 min) and a backup copy (6 h) for when the API is down.
 """
 
+import json
 import logging
 from typing import Any, Dict, List, Mapping, Optional
 
+import redis
 import requests
+from redis.exceptions import RedisError
+
+from app.cache import keys
+from app.extensions import redis_client
 
 logger = logging.getLogger(__name__)
 
 UNAVAILABLE_MESSAGE = "Prognoza trenutno nije dostupna"
+STALE_MESSAGE = "Podaci možda nisu aktuelni"
 
 # Today + the next three days (Open-Meteo counts today as the first day).
 FORECAST_DAYS = 4
@@ -28,20 +36,71 @@ class WeatherApiError(Exception):
 class WeatherService:
     """Returns the forecast for the given coordinates."""
 
-    def __init__(self, http_client: Any, api_url: str, timeout_seconds: int) -> None:
-        """Receives the HTTP client (the requests module), so a test can pass a fake one."""
+    def __init__(
+        self,
+        redis_conn: redis.Redis,
+        http_client: Any,
+        api_url: str,
+        timeout_seconds: int,
+        cache_ttl_seconds: int,
+        backup_ttl_seconds: int,
+    ) -> None:
+        """Receives Redis and the HTTP client (the requests module), so a test can pass fake ones."""
+        self.redis_conn = redis_conn
         self.http_client = http_client
         self.api_url = api_url
         self.timeout_seconds = timeout_seconds
+        self.cache_ttl_seconds = cache_ttl_seconds
+        self.backup_ttl_seconds = backup_ttl_seconds
 
     def get_forecast(self, lat: float, lon: float) -> Dict[str, Any]:
-        """Current weather and the next three days; never raises if the API is down."""
+        """Current weather and the next three days; never raises if the API is down.
+
+        Order: fresh copy from the cache, then the API, then the backup copy.
+        """
+        cached = self._read(keys.weather(lat, lon))
+        if cached is not None:
+            return {"available": True, "source": "cache", "stale": False, **cached}
+
         try:
             forecast = self._fetch(lat, lon)
         except WeatherApiError as e:
             logger.warning("Weather API is not available: %s", e)
+            return self._from_backup(lat, lon)
+
+        self._save(lat, lon, forecast)
+        return {"available": True, "source": "live", "stale": False, **forecast}
+
+    def _from_backup(self, lat: float, lon: float) -> Dict[str, Any]:
+        """Backup copy marked as stale, or a message if there is no copy."""
+        backup = self._read(keys.weather_backup(lat, lon))
+        if backup is None:
             return {"available": False, "message": UNAVAILABLE_MESSAGE}
-        return {"available": True, "source": "live", **forecast}
+        return {
+            "available": True,
+            "source": "backup",
+            "stale": True,
+            "message": STALE_MESSAGE,
+            **backup,
+        }
+
+    def _read(self, key: str) -> Optional[Dict[str, Any]]:
+        """Reads a forecast from Redis; if Redis is down, it is the same as an empty cache."""
+        try:
+            value = self.redis_conn.get(key)
+        except RedisError as e:
+            logger.warning("Weather cache is not available: %s", e)
+            return None
+        return None if value is None else json.loads(value)
+
+    def _save(self, lat: float, lon: float, forecast: Dict[str, Any]) -> None:
+        """Saves the forecast under both keys; each one expires by its own TTL."""
+        value = json.dumps(forecast)
+        try:
+            self.redis_conn.set(keys.weather(lat, lon), value, ex=self.cache_ttl_seconds)
+            self.redis_conn.set(keys.weather_backup(lat, lon), value, ex=self.backup_ttl_seconds)
+        except RedisError as e:
+            logger.warning("Forecast was not cached: %s", e)
 
     def _fetch(self, lat: float, lon: float) -> Dict[str, Any]:
         """Calls Open-Meteo; every failure becomes WeatherApiError."""
@@ -107,7 +166,10 @@ class WeatherService:
 def create_weather_service(config: Mapping[str, Any]) -> WeatherService:
     """Builds the service from the application configuration (used by the routes)."""
     return WeatherService(
+        redis_conn=redis_client.conn,
         http_client=requests,
         api_url=config["WEATHER_API_URL"],
         timeout_seconds=config["WEATHER_API_TIMEOUT_SECONDS"],
+        cache_ttl_seconds=config["WEATHER_CACHE_TTL_SECONDS"],
+        backup_ttl_seconds=config["WEATHER_BACKUP_TTL_SECONDS"],
     )
