@@ -1,0 +1,12 @@
+# Computer C of 3: the client. Start: docker compose -f docker-compose.client.yml up -d --build
+# ENGINE_HOST is the IP address of computer B, which runs docker-compose.engine.yml.
+services:
+  client:
+    build:
+      context: ./client
+      args:
+        # The browser calls the Engine, so this must be an address that the browser can reach.
+        # Vite writes it into the files during the build: after a change, run with --build again.
+        VITE_API_URL: http://${ENGINE_HOST:?set ENGINE_HOST in .env}:5000
+    ports:
+      - "3000:80"
