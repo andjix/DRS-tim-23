@@ -17,6 +17,7 @@ from app.routes.role_requests import admin_role_requests_bp, role_requests_bp
 from app.routes.trails import trails_bp
 from app.routes.uploads import uploads_bp
 from app.routes.users import users_bp
+from app.routes.weather import weather_bp
 from app.seed import register_seed_command
 from app.websocket import ws  # noqa: F401  (registers the /ws route on sock before init_app)
 
@@ -43,6 +44,7 @@ def create_app(config: Type[Config] = Config) -> Flask:
     app.register_blueprint(uploads_bp)
     app.register_blueprint(users_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(weather_bp)
 
     register_error_handlers(app)
     register_seed_command(app)
