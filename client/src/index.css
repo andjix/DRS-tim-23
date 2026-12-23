@@ -185,6 +185,25 @@ button.danger {
   margin: 0.2rem 0;
 }
 
+/* Weather panel */
+.warning {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #e0a100;
+  border-radius: 0.4rem;
+  background: #fff6da;
+}
+
+.weather-day {
+  padding: 0.8rem;
+  border: 1px solid #d8ddd5;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.weather-day p {
+  margin: 0.3rem 0;
+}
+
 /* Comments and forms */
 .comments {
   padding: 0;
