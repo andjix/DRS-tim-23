@@ -16,6 +16,7 @@ from app.models.rating import Rating
 from app.models.trail import Trail, TrailStep
 from app.models.user import User
 from app.services.upload_service import UploadService
+from app.services.weather_service import invalidate_weather
 
 TRAILS_PER_PAGE = 12
 
@@ -56,9 +57,8 @@ class TrailService:
         self._delete_images([old_image])  
 
         if coordinates_changed:
-            # TODO (Ranković, weather_service): invalidate_weather(old_lat, old_lon) - the only case
-            # when the weather cache is deleted by hand (the peak of the trail moved).
-            pass
+            # The only case when the weather cache is deleted by hand (the peak of the trail moved).
+            invalidate_weather(old_lat, old_lon)
         return trail
 
     def delete(self, user: User, trail_id: int) -> None:

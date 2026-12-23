@@ -191,3 +191,15 @@ def create_weather_service(config: Mapping[str, Any]) -> WeatherService:
         cache_ttl_seconds=config["WEATHER_CACHE_TTL_SECONDS"],
         backup_ttl_seconds=config["WEATHER_BACKUP_TTL_SECONDS"],
     )
+
+
+def invalidate_weather(lat: float, lon: float) -> None:
+    """Deletes both copies of the forecast, after an author moves the peak of a trail.
+
+    Call it after the commit: the trail is already saved, so a Redis error is
+    only logged (the copies then expire by their TTL).
+    """
+    try:
+        redis_client.conn.delete(keys.weather(lat, lon), keys.weather_backup(lat, lon))
+    except RedisError as e:
+        logger.warning("Weather cache was not deleted: %s", e)
