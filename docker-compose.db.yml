@@ -1,0 +1,38 @@
+# Computer A of 3: the database and Redis. Start: docker compose -f docker-compose.db.yml up -d
+# The Engine (computer B) connects to the ports below over the local network.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3307:3306" # HOST:CONTAINER, same as in docker-compose.yml
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1, not localhost: MySQL does not listen on TCP during the first init
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    # The port is open to the whole local network, so Redis must ask for a password.
+    # ":?" stops the start with this message if .env does not have the password.
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD} # redis-cli reads the password from here (healthcheck)
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db_data:

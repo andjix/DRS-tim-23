@@ -1,0 +1,44 @@
+# Computer B of 3: the Engine and the worker. Start: docker compose -f docker-compose.engine.yml up -d --build
+# DB_HOST is the IP address of computer A, which runs docker-compose.db.yml.
+# A new Engine setting is added both here and in docker-compose.yml.
+x-engine-env: &engine-env
+  SECRET_KEY: ${SECRET_KEY}
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+  DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@${DB_HOST:?set DB_HOST in .env}:3307/${MYSQL_DATABASE}?charset=utf8mb4
+  REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}@${DB_HOST}:6379/0
+  CORS_ORIGINS: ${CORS_ORIGINS}
+  UPLOAD_FOLDER: /app/uploads
+  MAIL_BACKEND: ${MAIL_BACKEND:-smtp} # value after :- is used if .env does not have it
+  MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_FROM: ${MAIL_FROM:-}
+  WEATHER_API_URL: ${WEATHER_API_URL:-https://api.open-meteo.com/v1/forecast}
+  WEATHER_API_TIMEOUT_SECONDS: ${WEATHER_API_TIMEOUT_SECONDS:-5}
+  WEATHER_CACHE_TTL_SECONDS: ${WEATHER_CACHE_TTL_SECONDS:-1800}
+  WEATHER_BACKUP_TTL_SECONDS: ${WEATHER_BACKUP_TTL_SECONDS:-21600}
+  BREAKER_FAILURE_THRESHOLD: ${BREAKER_FAILURE_THRESHOLD:-5}
+  BREAKER_OPEN_SECONDS: ${BREAKER_OPEN_SECONDS:-60}
+
+services:
+  engine:
+    build: ./engine
+    # No depends_on: the database is on another computer. If it is not ready yet,
+    # the migrations fail, the container stops and Docker starts it again.
+    restart: unless-stopped
+    environment: *engine-env
+    ports:
+      - "5000:5000"
+    volumes:
+      - uploads:/app/uploads
+
+  # Background processes: sending emails and the storm check (same image as the engine).
+  worker:
+    build: ./engine
+    command: ["python", "worker.py"]
+    restart: unless-stopped
+    environment: *engine-env
+
+volumes:
+  uploads:
