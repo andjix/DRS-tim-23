@@ -75,6 +75,9 @@ class Config:
     # Cached top authors; also deleted at once when a trail or a rating changes.
     TOP_AUTHORS_CACHE_SECONDS = _int("TOP_AUTHORS_CACHE_SECONDS", 10 * 60)
 
+    # How long a request waits for the process that builds the PDF report.
+    REPORT_TIMEOUT_SECONDS = _int("REPORT_TIMEOUT_SECONDS", 30)
+
     # Circuit breaker for the weather API.
     BREAKER_FAILURE_THRESHOLD = _int("BREAKER_FAILURE_THRESHOLD", 5)
     BREAKER_OPEN_SECONDS = _int("BREAKER_OPEN_SECONDS", 60)
