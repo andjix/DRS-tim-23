@@ -39,8 +39,8 @@ export class ApiError extends Error {
   }
 }
 
-// Shared fetch for all Engine calls: adds the JWT and turns error bodies into ApiError.
-export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+// Common part of all Engine calls: adds the JWT and turns error bodies into ApiError.
+async function sendRequest(path: string, options: RequestInit): Promise<Response> {
   const headers = new Headers(options.headers)
   const token = getToken()
   if (token !== null) {
@@ -62,8 +62,20 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     }
     throw new ApiError(response.status, body)
   }
+  return response
+}
+
+// Engine calls that answer with JSON.
+export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const response = await sendRequest(path, options)
   if (response.status === 204) {
     return undefined as T
   }
   return (await response.json()) as T
+}
+
+// Engine calls that answer with a file (e.g. PDF). A plain link cannot send the JWT header.
+export async function apiFetchBlob(path: string, options: RequestInit = {}): Promise<Blob> {
+  const response = await sendRequest(path, options)
+  return response.blob()
 }
