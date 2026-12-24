@@ -4,6 +4,7 @@ from typing import Any, Dict, List
 
 from sqlalchemy.exc import IntegrityError
 
+from app.cache.trail_cache import invalidate_trail_lists
 from app.extensions import db
 from app.models.favorite import Favorite
 from app.models.user import User
@@ -28,7 +29,8 @@ class FavoriteService:
             except IntegrityError:
                 # The same trail was added by a parallel request; the result is the same.
                 db.session.rollback()
-        # TODO [P] (Anđelija, trail_cache): invalidate_trail_lists() - popular trails use favorites.
+        # The number of favorites decides between popular trails with the same rating.
+        invalidate_trail_lists()
         return self._state(trail.id, True)
 
     def remove(self, user: User, trail_id: int) -> Dict[str, Any]:
@@ -38,7 +40,7 @@ class FavoriteService:
         if favorite is not None:
             db.session.delete(favorite)
             db.session.commit()
-        # TODO [P] (Anđelija, trail_cache): invalidate_trail_lists().
+        invalidate_trail_lists()
         return self._state(trail.id, False)
 
     @staticmethod

@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import func
 
+from app.cache.trail_cache import invalidate_trail_lists
 from app.errors import ApiError
 from app.extensions import db
 from app.models.comment import Comment
@@ -36,6 +37,7 @@ class TrailService:
         trail.steps = self._build_steps(steps)
         db.session.add(trail)
         db.session.commit()
+        invalidate_trail_lists()
         return trail
 
     def update(self, user: User, trail_id: int, data: Dict[str, Any]) -> Trail:
@@ -54,6 +56,7 @@ class TrailService:
         # Old steps are removed from the list, so "delete-orphan" deletes them from the database.
         trail.steps = self._build_steps(steps)
         db.session.commit()
+        invalidate_trail_lists()
         self._delete_images([old_image])  
 
         if coordinates_changed:
@@ -69,6 +72,7 @@ class TrailService:
         images = [trail.image_path] + [comment.image_path for comment in comments]
         db.session.delete(trail)
         db.session.commit()
+        invalidate_trail_lists()
         self._delete_images(images)
 
     def _delete_images(self, paths: List[Optional[str]]) -> None:
