@@ -43,10 +43,22 @@ export default function NotificationBell() {
   useEffect(
     () =>
       subscribe('notification_created', (notification) => {
-        setVersion((current) => current + 1)
-        // The decision about the author role already has its own message (RoleDecisionNotice).
+        // The decision about the author role has its own event (below) and message (RoleDecisionNotice).
         if (notification.type !== 'role_request_decided') {
+          setVersion((current) => current + 1)
           setToast(notification)
+        }
+      }),
+    [subscribe],
+  )
+
+  // After an approval the browser gets a new token and the old one stops working, so a request
+  // sent now could log the user out. The new connection loads the list by itself.
+  useEffect(
+    () =>
+      subscribe('role_request_decided', (request) => {
+        if (request.status === 'rejected') {
+          setVersion((current) => current + 1)
         }
       }),
     [subscribe],
