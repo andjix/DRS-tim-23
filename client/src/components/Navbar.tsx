@@ -29,6 +29,7 @@ export default function Navbar() {
         </NavLink>
         {hasRole('author') && <NavLink to="/trails/new">Nova staza</NavLink>}
         {hasRole('hiker') && <NavLink to="/become-author">Postani autor</NavLink>}
+        {hasRole('admin') && <NavLink to="/admin/dashboard">Pregled</NavLink>}
         {hasRole('admin') && <NavLink to="/admin/role-requests">Zahtevi</NavLink>}
         {hasRole('admin') && <NavLink to="/admin/users">Korisnici</NavLink>}
         {user === null ? (

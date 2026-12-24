@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
+import DashboardPage from './pages/admin/DashboardPage'
 import RoleRequestsPage from './pages/admin/RoleRequestsPage'
 import UsersPage from './pages/admin/UsersPage'
 import BecomeAuthorPage from './pages/BecomeAuthorPage'
@@ -38,6 +39,7 @@ export default function App() {
                             <Route path="/become-author" element={<BecomeAuthorPage />} />
                         </Route>
                         <Route element={<ProtectedRoute roles={['admin']} />}>
+                            <Route path="/admin/dashboard" element={<DashboardPage />} />
                             <Route path="/admin/users" element={<UsersPage />} />
                             <Route path="/admin/role-requests" element={<RoleRequestsPage />} />
                         </Route>
