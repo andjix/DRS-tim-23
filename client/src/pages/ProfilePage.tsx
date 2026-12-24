@@ -8,6 +8,7 @@ import type { FieldErrors } from '../validation/trail'
 import { checkEmail, checkProfileFields, todayText, type ProfileFields } from '../validation/user'
 import type { UploadedImage } from '../api/uploads'
 import ImageUpload from '../components/ImageUpload'
+import RoleRequestButton from '../components/RoleRequestButton'
 
 const GENDERS = Object.keys(GENDER_LABELS) as Gender[]
 
@@ -28,7 +29,7 @@ function formFromUser(user: User): ProfileForm {
 
 // The logged-in user sees and edits all profile data (the route is protected in App.tsx).
 export default function ProfilePage() {
-  const { refreshRole } = useAuth()
+  const { refreshRole, hasRole } = useAuth()
   const [form, setForm] = useState<ProfileForm | null>(null)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [serverError, setServerError] = useState<string | null>(null)
@@ -108,7 +109,12 @@ export default function ProfilePage() {
   return (
     <>
       <h2>Moj profil</h2>
-          {/* TODO (Jeftić): <RoleRequestButton /> - request for the author role. */}
+      {hasRole('hiker') && (
+        <>
+          <h3>Uloga autora</h3>
+          <RoleRequestButton />
+        </>
+      )}
       <ImageUpload label="Slika profila" imageUrl={imageUrl} onChange={handleImage} />
       <form className="form" onSubmit={handleSubmit} noValidate>
         <Field label="Ime" error={errors.first_name}>
