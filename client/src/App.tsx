@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext'
 import DashboardPage from './pages/admin/DashboardPage'
 import RoleRequestsPage from './pages/admin/RoleRequestsPage'
 import UsersPage from './pages/admin/UsersPage'
+import AuthorPage from './pages/AuthorPage'
 import BecomeAuthorPage from './pages/BecomeAuthorPage'
 import FavoritesPage from './pages/FavoritesPage'
 import HomePage from './pages/HomePage'
@@ -27,6 +28,7 @@ export default function App() {
                         <Route path="/register" element={<RegisterPage />} />
                         <Route path="/trails" element={<TrailsPage />} />
                         <Route path="/trails/:id" element={<TrailDetailPage />} />
+                        <Route path="/authors/:id" element={<AuthorPage />} />
                         <Route element={<ProtectedRoute />}>
                             <Route path="/favorites" element={<FavoritesPage />} />
                             <Route path="/profile" element={<ProfilePage />} />

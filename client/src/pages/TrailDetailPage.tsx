@@ -116,9 +116,11 @@ export default function TrailDetailPage() {
     <article className="trail-detail">
       <Link to="/trails">← Sve staze</Link>
       <h2>{trail.name}</h2>
-      {/* TODO [P]: link to the author profile page. */}
       <p className="muted">
-        {trail.mountain_range} · Autor: {trail.author.first_name} {trail.author.last_name}
+        {trail.mountain_range} · Autor:{' '}
+        <Link to={`/authors/${trail.author.id}`}>
+          {trail.author.first_name} {trail.author.last_name}
+        </Link>
       </p>
 
       {trail.is_owner && (

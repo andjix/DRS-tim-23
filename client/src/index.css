@@ -186,6 +186,26 @@ button.danger {
   margin: 0.2rem 0;
 }
 
+/* Author page */
+.author-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.author-header h2 {
+  margin-top: 0;
+}
+
+.author-image {
+  width: 9rem;
+  height: 9rem;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
 /* Weather panel */
 .warning {
   padding: 0.5rem 0.8rem;

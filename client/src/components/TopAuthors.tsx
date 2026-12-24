@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getTopAuthors } from '../api/authors'
 import type { TopAuthorList } from '../types/author'
 import StarRating from './StarRating'
@@ -48,7 +49,9 @@ export default function TopAuthors() {
                 <tr key={author.id}>
                   <td>{index + 1}.</td>
                   <td>
-                    {author.first_name} {author.last_name}
+                    <Link to={`/authors/${author.id}`}>
+                      {author.first_name} {author.last_name}
+                    </Link>
                   </td>
                   <td>
                     <StarRating value={author.avg_rating} /> {author.avg_rating.toFixed(2)}
