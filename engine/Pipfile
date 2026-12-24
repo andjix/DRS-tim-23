@@ -15,6 +15,7 @@ gunicorn = "*"
 flask-sock = "*"
 flask-jwt-extended = "*"
 requests = "*"
+reportlab = "==5.0.1"
 
 [dev-packages]
 
