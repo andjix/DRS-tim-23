@@ -15,6 +15,7 @@ from app.routes.authors import authors_bp
 from app.routes.favorites import favorites_bp
 from app.routes.health import health_bp
 from app.routes.notifications import notifications_bp
+from app.routes.reports import reports_bp
 from app.routes.role_requests import admin_role_requests_bp, role_requests_bp
 from app.routes.trails import trails_bp
 from app.routes.uploads import uploads_bp
@@ -49,6 +50,7 @@ def create_app(config: Type[Config] = Config) -> Flask:
     app.register_blueprint(weather_bp)
     app.register_blueprint(notifications_bp)
     app.register_blueprint(authors_bp)
+    app.register_blueprint(reports_bp)
 
     register_error_handlers(app)
     register_seed_command(app)
