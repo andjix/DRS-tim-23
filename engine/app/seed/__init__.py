@@ -9,6 +9,8 @@ import click
 from flask import Flask
 
 from app.extensions import db
+from app.seed.notifications import seed_notifications
+from app.seed.role_requests import seed_role_requests
 from app.seed.trails import seed_trail_activity, seed_trails
 from app.seed.users import seed_users
 
@@ -34,7 +36,9 @@ def seed_all() -> None:
     click.echo(
         "Ratings: {ratings}, favorites: {favorites}, comments: {comments}".format(**activity)
     )
-    # Next: seed_crossings(...), seed_role_requests(...), ...
+    # Next: seed_crossings(...), ...
+    click.echo(f"Role requests: {seed_role_requests(users)}")
+    click.echo(f"Notifications: {seed_notifications(users, trails)}")
 
 
 def register_seed_command(app: Flask) -> None:

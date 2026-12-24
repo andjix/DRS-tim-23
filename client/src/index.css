@@ -310,3 +310,104 @@ button.danger {
     border-bottom: 1px solid #d8ddd5;
     text-align: left;
 }
+
+/* Notifications */
+.bell {
+  position: relative;
+}
+
+.bell-button {
+  position: relative;
+  background: #fff;
+}
+
+.bell-count {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  min-width: 1.2rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: 1rem;
+  background: #b3261e;
+  color: #fff;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.bell-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  width: 24rem;
+  max-width: calc(100vw - 2rem);
+  max-height: 26rem;
+  padding: 0.8rem;
+  overflow-y: auto;
+  border: 1px solid #d8ddd5;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 15%);
+}
+
+.bell-panel ul {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bell-panel .bell-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  margin-bottom: 0.4rem;
+  border-color: #d8ddd5;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.bell-panel .bell-item.unread {
+  border-color: #2f6b47;
+  background: #dcebe1;
+}
+
+/* Narrow screen: the panel is as wide as the header, so it does not go over the edge. */
+@media (max-width: 40rem) {
+  header {
+    position: relative;
+  }
+
+  .bell {
+    position: static;
+  }
+
+  .bell-panel {
+    right: 1rem;
+    left: 1rem;
+    width: auto;
+  }
+}
+
+.toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  box-sizing: border-box;
+  width: 20rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.8rem;
+  border: 1px solid #2f6b47;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 15%);
+  overflow-wrap: anywhere;
+}
+
+.toast p {
+  margin: 0.3rem 0 0.6rem;
+}

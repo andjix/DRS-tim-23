@@ -11,6 +11,7 @@ from sqlalchemy.orm import joinedload
 
 from app.errors import ApiError
 from app.extensions import db
+from app.models.notification import TYPE_ROLE_REQUEST_DECIDED
 from app.models.role_request import (
     STATUS_APPROVED,
     STATUS_PENDING,
@@ -19,9 +20,10 @@ from app.models.role_request import (
 )
 from app.models.user import ROLE_ADMIN, ROLE_AUTHOR, User
 from app.services.email_queue import enqueue_email
+from app.services.notification_service import notify_users
 from app.websocket.events import publish_to_role, publish_to_users
 
-DECISION_EMAIL_SUBJECT = "Odluka o zahtevu za ulogu autora"
+DECISION_TITLE = "Odluka o zahtevu za ulogu autora"
 
 
 class RoleRequestService:
@@ -91,23 +93,35 @@ class RoleRequestService:
         role_request.decided_by = admin.id
         role_request.decided_at = datetime.utcnow()
         db.session.commit()
-        publish_to_users([role_request.user_id], "role_request_decided", role_request.to_dict())
         # Only puts the email in the queue; the worker process sends it.
         enqueue_email(
             role_request.user.email,
-            DECISION_EMAIL_SUBJECT,
+            DECISION_TITLE,
             RoleRequestService._decision_email_body(role_request),
         )
+        # Saved in the database, so the user sees the decision also at the next login.
+        notify_users(
+            [role_request.user_id],
+            TYPE_ROLE_REQUEST_DECIDED,
+            DECISION_TITLE,
+            RoleRequestService._decision_text(role_request),
+        )
+        # Last, because the client then loads the saved notification.
+        publish_to_users([role_request.user_id], "role_request_decided", role_request.to_dict())
         return role_request
+
+    @staticmethod
+    def _decision_text(role_request: RoleRequest) -> str:
+        """The decision in one or two sentences (email and notification)."""
+        if role_request.status == STATUS_APPROVED:
+            return "Vaš zahtev je odobren. Sada ste autor i možete da objavljujete staze."
+        return (
+            "Vaš zahtev za ulogu autora je odbijen.\n"
+            f"Razlog: {role_request.rejection_reason}"
+        )
 
     @staticmethod
     def _decision_email_body(role_request: RoleRequest) -> str:
         """Text of the email about the decision; a rejection contains the reason."""
-        if role_request.status == STATUS_APPROVED:
-            decision = "Vaš zahtev je odobren. Sada ste autor i možete da objavljujete staze."
-        else:
-            decision = (
-                "Vaš zahtev za ulogu autora je odbijen.\n"
-                f"Razlog: {role_request.rejection_reason}"
-            )
+        decision = RoleRequestService._decision_text(role_request)
         return f"Zdravo {role_request.user.first_name},\n\n{decision}\n\nPlaninarske staze"
