@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import NotificationBell from './NotificationBell'
 
 // Navigation shared by all pages; the links depend on who is logged in and on the role.
 export default function Navbar() {
@@ -38,7 +39,8 @@ export default function Navbar() {
         ) : (
           <>
             <NavLink to="/favorites">Omiljene</NavLink>
-            {/* TODO (Jeftić): <NotificationBell />. */}
+            {/* key: another user gets a new bell, without the old list. */}
+            <NotificationBell key={user.id} />
                 <NavLink to="/profile">
                     {user.first_name} {user.last_name}
                 </NavLink>
