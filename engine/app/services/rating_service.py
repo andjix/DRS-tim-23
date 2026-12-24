@@ -5,6 +5,7 @@ from typing import Any, Dict
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
+from app.cache.trail_cache import invalidate_trail_lists
 from app.errors import ApiError
 from app.extensions import db
 from app.models.rating import Rating
@@ -40,7 +41,7 @@ class RatingService:
             rating.value = value
             db.session.commit()
 
-        # TODO [P] (Anđelija, trail_cache): invalidate_trail_lists() - popular trails and top authors.
+        invalidate_trail_lists()
         return self.summary(trail.id, value)
 
     @staticmethod

@@ -4,6 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from sqlalchemy import or_
 
+from app.cache.trail_cache import invalidate_trail_lists
 from app.errors import ApiError
 from app.extensions import db
 from app.models.comment import Comment
@@ -52,9 +53,10 @@ class AdminService:
         images = self._image_paths(user)
         db.session.delete(user)
         db.session.commit()
+        # The user's trails and ratings are gone too.
+        invalidate_trail_lists()
         for path in images:
             self.upload_service.delete_upload(path)
-        # TODO [P] (Anđelija, trail_cache): invalidate_trail_lists().
 
     @staticmethod
     def _image_paths(user: User) -> List[Optional[str]]:

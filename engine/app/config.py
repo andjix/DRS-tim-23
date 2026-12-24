@@ -72,6 +72,9 @@ class Config:
     WEATHER_CACHE_TTL_SECONDS = _int("WEATHER_CACHE_TTL_SECONDS", 30 * 60)
     WEATHER_BACKUP_TTL_SECONDS = _int("WEATHER_BACKUP_TTL_SECONDS", 6 * 60 * 60)
 
+    # Cached top authors; also deleted at once when a trail or a rating changes.
+    TOP_AUTHORS_CACHE_SECONDS = _int("TOP_AUTHORS_CACHE_SECONDS", 10 * 60)
+
     # Circuit breaker for the weather API.
     BREAKER_FAILURE_THRESHOLD = _int("BREAKER_FAILURE_THRESHOLD", 5)
     BREAKER_OPEN_SECONDS = _int("BREAKER_OPEN_SECONDS", 60)

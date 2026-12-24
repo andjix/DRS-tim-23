@@ -17,6 +17,7 @@ header {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  column-gap: 1.5rem;
   max-width: 60rem;
   margin: 0 auto;
   padding: 0 1rem;
