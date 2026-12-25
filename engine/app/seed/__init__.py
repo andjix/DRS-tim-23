@@ -8,6 +8,7 @@ users -> trails -> ratings/favorites/comments -> crossings/follows -> requests/n
 import click
 from flask import Flask
 
+from app.cache.trail_cache import invalidate_trail_lists
 from app.extensions import db
 from app.seed.notifications import seed_notifications
 from app.seed.role_requests import seed_role_requests
@@ -39,6 +40,8 @@ def seed_all() -> None:
     # Next: seed_crossings(...), ...
     click.echo(f"Role requests: {seed_role_requests(users)}")
     click.echo(f"Notifications: {seed_notifications(users, trails)}")
+    # The cached lists still have the old trails and authors, so they are deleted too.
+    invalidate_trail_lists()
 
 
 def register_seed_command(app: Flask) -> None:
