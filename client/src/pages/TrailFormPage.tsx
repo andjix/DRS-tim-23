@@ -118,8 +118,12 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 
 // One page for a new trail (/trails/new) and for editing (/trails/:id/edit).
 export default function TrailFormPage() {
-  const params = useParams()
-  const editId = params.id === undefined ? null : Number(params.id)
+  const { id } = useParams()
+  // key: a different trail gets a new form, so data of the edited trail does not stay in a new one.
+  return <TrailFormContent key={id ?? 'new'} editId={id === undefined ? null : Number(id)} />
+}
+
+function TrailFormContent({ editId }: { editId: number | null }) {
   const navigate = useNavigate()
 
   const [form, setForm] = useState<TrailForm>(emptyForm)
@@ -161,8 +165,21 @@ export default function TrailFormPage() {
     }
   }, [editId])
 
+  // Removes old messages of the changed fields; the next submit checks everything again.
+  function clearErrors(isChanged: (field: string) => boolean) {
+    setErrors((current) => Object.fromEntries(Object.entries(current).filter(([field]) => !isChanged(field))))
+  }
+
   function setField<K extends keyof TrailForm>(field: K, value: TrailForm[K]) {
     setForm((current) => ({ ...current, [field]: value }))
+    // Hours and minutes share one message.
+    const errorField = field === 'duration_hours' || field === 'duration_minutes' ? 'estimated_duration_min' : field
+    clearErrors((name) => name === errorField)
+  }
+
+  // Step messages are tied to the step number, so they are not valid after the order changes.
+  function clearStepErrors() {
+    clearErrors((name) => name.startsWith('steps'))
   }
 
   function setStep(index: number, field: 'title' | 'description', value: string) {
@@ -170,6 +187,7 @@ export default function TrailFormPage() {
       ...current,
       steps: current.steps.map((step, i) => (i === index ? { ...step, [field]: value } : step)),
     }))
+    clearErrors((name) => name === `steps.${index}.${field}`)
   }
 
   function addStep() {
@@ -178,6 +196,7 @@ export default function TrailFormPage() {
 
   function removeStep(index: number) {
     setForm((current) => ({ ...current, steps: current.steps.filter((_, i) => i !== index) }))
+    clearStepErrors()
   }
 
   // Moves a step one place up (-1) or down (+1).
@@ -188,6 +207,7 @@ export default function TrailFormPage() {
       ;[steps[index], steps[target]] = [steps[target], steps[index]]
       return { ...current, steps }
     })
+    clearStepErrors()
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -196,7 +216,6 @@ export default function TrailFormPage() {
     setErrors(found)
     setServerError(null)
     if (Object.keys(found).length > 0) {
-      setServerError('Proverite označena polja')
       return
     }
 
@@ -206,7 +225,12 @@ export default function TrailFormPage() {
       const trail = editId === null ? await createTrail(data) : await updateTrail(editId, data)
       navigate(`/trails/${trail.id}`)
     } catch (reason) {
-      setServerError(reason instanceof ApiError ? reason.message : 'Staza nije sačuvana')
+      if (reason instanceof ApiError && Object.keys(reason.details).length > 0) {
+        // Messages of the Engine land under the same fields (the keys are the same).
+        setErrors(reason.details)
+      } else {
+        setServerError(reason instanceof ApiError ? reason.message : 'Staza nije sačuvana')
+      }
     } finally {
       setSaving(false)
     }
@@ -346,6 +370,7 @@ export default function TrailFormPage() {
 
         <ImageUpload label="Slika staze" imageUrl={form.image_path === null ? null : `/api/uploads/${form.image_path}`}
        onChange={(image) => setField('image_path', image === null ? null : image.path)} />
+        {errors.image_path && <p className="error">{errors.image_path}</p>}
 
         <fieldset>
           <legend>Opis rute po deonicama</legend>
@@ -387,6 +412,7 @@ export default function TrailFormPage() {
           </button>
         </fieldset>
 
+        {Object.keys(errors).length > 0 && <p className="error">Proverite označena polja</p>}
         {serverError !== null && <p className="error">{serverError}</p>}
         <button type="submit" disabled={saving}>
           {saving ? 'Čuvam…' : editId === null ? 'Sačuvaj stazu' : 'Sačuvaj izmene'}
