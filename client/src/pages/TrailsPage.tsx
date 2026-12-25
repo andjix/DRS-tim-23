@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getTrails } from '../api/trails'
+import PopularTrails from '../components/PopularTrails'
 import TrailCard from '../components/TrailCard'
 import { useAuth } from '../context/AuthContext'
 import type { TrailPage } from '../types/trail'
@@ -44,7 +45,11 @@ export default function TrailsPage() {
         )}
       </div>
 
-      {/* TODO (Rodić): <TrailFilters /> - search and filters. */}
+      {/* Only on the first page, so the other pages show just the list. */}
+      {page === 1 && <PopularTrails />}
+
+      <h3>Sve staze</h3>
+      {/* TODO (Ranković): <TrailFilters /> - search and filters. */}
 
       {error !== null && <p className="error">{error}</p>}
       {data === null && error === null && <p>Učitavam staze…</p>}
