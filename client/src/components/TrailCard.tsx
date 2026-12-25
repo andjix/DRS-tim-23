@@ -4,8 +4,9 @@ import { DIFFICULTY_LABELS, formatDuration, type TrailBasic } from '../types/tra
 import StarRating from './StarRating'
 
 type Props = {
-  // The rating is shown only when it is given (the trail list has it, favorites do not).
-  trail: TrailBasic & { avg_rating?: number | null; ratings_count?: number }
+  // The rating and the number of favorites are shown only when they are given
+  // (the trail list has the rating, the popular list has both, favorites have none).
+  trail: TrailBasic & { avg_rating?: number | null; ratings_count?: number; favorites_count?: number }
 }
 
 // One trail as a card that opens the trail page; used in the list and in favorites.
@@ -26,6 +27,7 @@ export default function TrailCard({ trail }: Props) {
           {trail.avg_rating === null ? 'bez ocene' : `${trail.avg_rating} (${trail.ratings_count})`}
         </p>
       )}
+      {trail.favorites_count !== undefined && <p>U omiljenim: {trail.favorites_count}</p>}
       <small className="muted">
         Autor: {trail.author.first_name} {trail.author.last_name}
       </small>

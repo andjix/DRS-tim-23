@@ -55,6 +55,17 @@ export type TrailPage = {
   total: number
 }
 
+// One trail in the list of the most popular ones; favorites decide between equal ratings.
+export type PopularTrail = TrailSummary & {
+  favorites_count: number
+}
+
+export type PopularTrailList = {
+  items: PopularTrail[]
+  // true when the Engine took the list from Redis, false when it read the database.
+  cached: boolean
+}
+
 // Trail detail (Trail.to_dict + ratings, favorites and what the logged-in user did).
 export type TrailDetail = TrailSummary &
   TrailFlags & {

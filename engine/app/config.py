@@ -75,6 +75,10 @@ class Config:
     # Cached top authors; also deleted at once when a trail or a rating changes.
     TOP_AUTHORS_CACHE_SECONDS = _int("TOP_AUTHORS_CACHE_SECONDS", 10 * 60)
 
+    # Cached most popular trails; also deleted at once when a trail, a rating or a favorite changes.
+    POPULAR_TRAILS_CACHE_SECONDS = _int("POPULAR_TRAILS_CACHE_SECONDS", 10 * 60)
+    POPULAR_TRAILS_LIMIT = _int("POPULAR_TRAILS_LIMIT", 10)
+
     # How long a request waits for the process that builds the PDF report.
     REPORT_TIMEOUT_SECONDS = _int("REPORT_TIMEOUT_SECONDS", 30)
 

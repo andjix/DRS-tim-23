@@ -2,6 +2,7 @@ import type {
   CommentInput,
   Favorite,
   FavoriteState,
+  PopularTrailList,
   RatingSummary,
   TrailComment,
   TrailDetail,
@@ -14,6 +15,10 @@ import { apiFetch } from './client'
 
 export function getTrails(page: number): Promise<TrailPage> {
   return apiFetch<TrailPage>(`/api/trails?page=${page}`)
+}
+
+export function getPopularTrails(): Promise<PopularTrailList> {
+  return apiFetch<PopularTrailList>('/api/trails/popular')
 }
 
 export function getTrail(id: number): Promise<TrailDetail> {
