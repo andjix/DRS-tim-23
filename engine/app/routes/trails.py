@@ -1,4 +1,4 @@
-"""Trail routes: list, detail, create, edit, delete, rating, favorite and comments."""
+"""Trail routes: list, most popular, detail, create, edit, delete, rating, favorite and comments."""
 
 from typing import Optional, Tuple
 
@@ -12,6 +12,7 @@ from app.extensions import db
 from app.models.user import ROLE_AUTHOR, User
 from app.services.comment_service import CommentService
 from app.services.favorite_service import FavoriteService
+from app.services.popular_service import PopularService
 from app.services.rating_service import RatingService
 from app.services.trail_service import TrailService
 from app.services.upload_service import UploadService
@@ -54,6 +55,17 @@ def list_trails() -> Tuple[Response, int]:
     """One page of trails: {items, page, pages, total}."""
     page = validate_page(request.args.get("page", type=int))
     return jsonify(TrailService().list_trails(page)), 200
+
+
+@trails_bp.route("/popular", methods=["GET"])
+def popular_trails() -> Tuple[Response, int]:
+    """Most popular trails: {items, cached}; "cached" shows if the list came from Redis."""
+    service = PopularService(
+        current_app.config["POPULAR_TRAILS_CACHE_SECONDS"],
+        current_app.config["POPULAR_TRAILS_LIMIT"],
+    )
+    items, cached = service.popular_trails()
+    return jsonify({"items": items, "cached": cached}), 200
 
 
 @trails_bp.route("/<int:trail_id>", methods=["GET"])
