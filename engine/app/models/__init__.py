@@ -11,3 +11,4 @@ from app.models.comment import Comment  # noqa: F401
 from app.models.role_request import RoleRequest  # noqa: F401
 from app.models.notification import Notification  # noqa: F401
 from app.models.crossing import Crossing  # noqa: F401
+from app.models.follow import Follow  # noqa: F401
