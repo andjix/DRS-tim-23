@@ -16,6 +16,7 @@ from app.models.favorite import Favorite
 from app.models.rating import Rating
 from app.models.trail import Trail, TrailStep
 from app.models.user import User
+from app.models.crossing import Crossing
 from app.services.upload_service import UploadService
 from app.services.weather_service import invalidate_weather
 
@@ -70,6 +71,7 @@ class TrailService:
         self._check_owner(trail, user)
         comments = Comment.query.filter_by(trail_id=trail.id).all()
         images = [trail.image_path] + [comment.image_path for comment in comments]
+        images += [crossing.image_path for crossing in Crossing.query.filter_by(trail_id=trail.id)]
         db.session.delete(trail)
         db.session.commit()
         invalidate_trail_lists()

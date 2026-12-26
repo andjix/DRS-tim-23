@@ -10,6 +10,7 @@ from app.extensions import db
 from app.models.comment import Comment
 from app.models.trail import Trail
 from app.models.user import ROLE_ADMIN, ROLES, User
+from app.models.crossing import Crossing
 from app.services.upload_service import UploadService
 
 USERS_PER_PAGE = 20
@@ -70,4 +71,10 @@ class AdminService:
         paths = [user.profile_image_path]
         paths.extend(trail.image_path for trail in trails)
         paths.extend(comment.image_path for comment in comments)
+        crossings = (
+            Crossing.query.join(Trail, Crossing.trail_id == Trail.id)
+            .filter(or_(Crossing.user_id == user.id, Trail.author_id == user.id))
+            .all()
+        )
+        paths.extend(crossing.image_path for crossing in crossings)
         return paths
