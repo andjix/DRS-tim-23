@@ -10,3 +10,4 @@ from app.models.favorite import Favorite  # noqa: F401
 from app.models.comment import Comment  # noqa: F401
 from app.models.role_request import RoleRequest  # noqa: F401
 from app.models.notification import Notification  # noqa: F401
+from app.models.crossing import Crossing  # noqa: F401
