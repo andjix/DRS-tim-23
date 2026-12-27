@@ -11,6 +11,7 @@ from app.models.comment import Comment
 from app.models.trail import Trail
 from app.models.user import ROLE_ADMIN, ROLES, User
 from app.models.crossing import Crossing
+from app.models.user import ROLE_AUTHOR, ROLE_HIKER
 from app.services.upload_service import UploadService
 
 USERS_PER_PAGE = 20
@@ -22,7 +23,20 @@ class AdminService:
     def __init__(self, upload_service: UploadService) -> None:
         """Receives the upload service, which deletes images from the disk."""
         self.upload_service = upload_service
-
+        
+    @staticmethod
+    def stats() -> Dict[str, int]:
+        """Numbers for the admin dashboard."""
+        hikers = User.query.filter_by(role=ROLE_HIKER).count()
+        authors = User.query.filter_by(role=ROLE_AUTHOR).count()
+        return {
+            "users": hikers + authors,
+            "hikers": hikers,
+            "authors": authors,
+            "trails": Trail.query.count(),
+            "crossings": Crossing.query.count(),
+        }
+    
     def list_users(self, search: str, role: str, page: int) -> Dict[str, Any]:
         """One page of users, filtered by name or email and by role."""
         query = db.select(User).order_by(User.last_name, User.first_name, User.id)

@@ -18,3 +18,15 @@ export function getUsers(search: string, role: Role | '', page: number): Promise
 export function deleteUser(id: number): Promise<void> {
     return apiFetch<void>(`/api/admin/users/${id}`, { method: 'DELETE' })
 }
+
+export type AdminStats = {
+    users: number
+    hikers: number
+    authors: number
+    trails: number
+    crossings: number
+}
+
+export function getStats(): Promise<AdminStats> {
+    return apiFetch<AdminStats>('/api/admin/stats')
+}

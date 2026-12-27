@@ -33,3 +33,9 @@ def delete_user(user_id: int) -> Tuple[str, int]:
     """Deletes a user account."""
     _admin_service().delete_user(get_current_user(), user_id)
     return "", 204
+
+@admin_bp.route("/stats", methods=["GET"])
+@role_required(ROLE_ADMIN)
+def stats() -> Tuple[Response, int]:
+    """Number of users (hikers and authors), trails and crossings."""
+    return jsonify(_admin_service().stats()), 200
