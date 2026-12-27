@@ -8,7 +8,8 @@ from app.models.crossing import Crossing
 from app.models.user import User
 from app.services.trail_service import TrailService
 from app.services.upload_service import UploadService
-
+from app.services.follow_service import FollowService
+from app.services.notification_service import notify_users
 
 class CrossingService:
     """Only the user who wrote an entry may change or delete it."""
@@ -19,12 +20,27 @@ class CrossingService:
         self.upload_service = upload_service
 
     def create(self, user: User, trail_id: int, data: Dict[str, Any]) -> Crossing:
-        """Saves a new crossing (data is already validated)."""
+        """Saves a new crossing and tells the followers of the trail."""
         trail = self.trail_service.get_trail(trail_id)
         crossing = Crossing(trail_id=trail.id, user_id=user.id, **data)
         db.session.add(crossing)
         db.session.commit()
+        self._notify_followers(user, crossing)
         return crossing
+
+    @staticmethod
+    def _notify_followers(user: User, crossing: Crossing) -> None:
+        """Followers get a notification, except the user who wrote the entry."""
+        user_ids = [user_id for user_id in FollowService.followers_of(crossing.trail_id) if user_id != user.id]
+        if not user_ids:
+            return
+        notify_users(
+            user_ids,
+            "crossing_created",
+            f"Novi prelazak: {crossing.trail.name}",
+            f"{user.full_name} je zabeležio/la prelazak ove staze.",
+            trail_id=crossing.trail_id,
+        )
 
     def update(self, user: User, crossing_id: int, data: Dict[str, Any]) -> Crossing:
         """Replaces the data of my entry."""
