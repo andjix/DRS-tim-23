@@ -8,6 +8,7 @@ import StarRating from '../components/StarRating'
 import WeatherPanel from '../components/WeatherPanel'
 import { useAuth } from '../context/AuthContext'
 import CrossingsSection from '../components/CrossingsSection'
+import FollowButton from '../components/FollowButton'
 
 import {
   DIFFICULTY_LABELS,
@@ -196,7 +197,7 @@ export default function TrailDetailPage() {
       </section>
 
           <WeatherPanel trailId={trail.id} />
-
+          <FollowButton trailId={trail.id} />
           <CrossingsSection trailId={trail.id} />
 
       <section>
