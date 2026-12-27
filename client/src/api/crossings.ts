@@ -41,3 +41,15 @@ export function getCrossings(trailId: number): Promise<TrailCrossings> {
 export function createCrossing(trailId: number, data: CrossingInput): Promise<Crossing> {
     return apiFetch<Crossing>(`/api/trails/${trailId}/crossings`, { method: 'POST', body: JSON.stringify(data) })
 }
+
+export function getMyCrossings(): Promise<Crossing[]> {
+    return apiFetch<Crossing[]>('/api/users/me/crossings')
+}
+
+export function updateCrossing(id: number, data: CrossingInput): Promise<Crossing> {
+    return apiFetch<Crossing>(`/api/crossings/${id}`, { method: 'PUT', body: JSON.stringify(data) })
+}
+
+export function deleteCrossing(id: number): Promise<void> {
+    return apiFetch<void>(`/api/crossings/${id}`, { method: 'DELETE' })
+}
