@@ -11,6 +11,7 @@ from app.errors import ApiError
 from app.models.comment import Comment
 from app.models.trail import Trail
 from app.models.user import User
+from app.models.crossing import Crossing
 
 logger = logging.getLogger(__name__)
 
@@ -62,9 +63,10 @@ class UploadService:
 
     @staticmethod
     def _is_used(path: str) -> bool:
-        """True if a user, a trail or a comment still points to the image."""
+        """True if a user, a trail, a comment or a crossing still points to the image."""
         return (
             User.query.filter_by(profile_image_path=path).first() is not None
             or Trail.query.filter_by(image_path=path).first() is not None
             or Comment.query.filter_by(image_path=path).first() is not None
+            or Crossing.query.filter_by(image_path=path).first() is not None
         )

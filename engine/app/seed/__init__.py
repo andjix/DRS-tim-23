@@ -14,7 +14,7 @@ from app.seed.notifications import seed_notifications
 from app.seed.role_requests import seed_role_requests
 from app.seed.trails import seed_trail_activity, seed_trails
 from app.seed.users import seed_users
-
+from app.seed.crossings import seed_crossings
 
 def clear_tables() -> None:
     """Deletes all rows, children first (reverse order of foreign keys).
@@ -37,6 +37,8 @@ def seed_all() -> None:
     click.echo(
         "Ratings: {ratings}, favorites: {favorites}, comments: {comments}".format(**activity)
     )
+    log = seed_crossings(users, trails)
+    click.echo("Crossings: {crossings}, follows: {follows}".format(**log))
     # Next: seed_crossings(...), ...
     click.echo(f"Role requests: {seed_role_requests(users)}")
     click.echo(f"Notifications: {seed_notifications(users, trails)}")

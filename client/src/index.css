@@ -432,3 +432,82 @@ button.danger {
 .toast p {
   margin: 0.3rem 0 0.6rem;
 }
+
+/* Common look of the whole application */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    line-height: 1.5;
+}
+
+header {
+    padding-block: 0.5rem;
+    border-bottom: 1px solid #d8ddd5;
+}
+
+    header h1 {
+        margin: 0;
+        color: #2f6b47;
+        font-size: 1.4rem;
+    }
+
+h2 {
+    color: #24533a;
+}
+
+section {
+    margin-top: 2rem;
+}
+
+/* Inputs outside of .form too (user search) */
+input,
+select,
+textarea {
+    max-width: 100%;
+    font: inherit;
+}
+
+.actions {
+    flex-wrap: wrap;
+}
+
+    .actions input,
+    .actions select {
+        padding: 0.4rem;
+        border: 1px solid #b9c2b6;
+        border-radius: 0.3rem;
+    }
+
+button:hover:not(:disabled),
+.button:hover {
+    filter: brightness(1.1);
+}
+
+:focus-visible {
+    outline: 2px solid #e0a100;
+    outline-offset: 2px;
+}
+
+.card:hover {
+    box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+p.badge {
+    display: inline-block;
+}
+
+/* Wide tables scroll on small screens instead of stretching the page */
+@media (max-width: 40rem) {
+    .table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .facts {
+        grid-template-columns: 1fr;
+    }
+}

@@ -7,6 +7,9 @@ import CommentList from '../components/CommentList'
 import StarRating from '../components/StarRating'
 import WeatherPanel from '../components/WeatherPanel'
 import { useAuth } from '../context/AuthContext'
+import CrossingsSection from '../components/CrossingsSection'
+import FollowButton from '../components/FollowButton'
+
 import {
   DIFFICULTY_LABELS,
   FLAG_LABELS,
@@ -193,9 +196,9 @@ export default function TrailDetailPage() {
         {actionError !== null && <p className="error">{actionError}</p>}
       </section>
 
-      <WeatherPanel trailId={trail.id} />
-
-      {/* TODO (Rodić): <FollowButton trailId={trail.id} /> and <CrossingsSection trailId={trail.id} />. */}
+          <WeatherPanel trailId={trail.id} />
+          <FollowButton trailId={trail.id} />
+          <CrossingsSection trailId={trail.id} />
 
       <section>
         <h3>Opis rute po deonicama</h3>

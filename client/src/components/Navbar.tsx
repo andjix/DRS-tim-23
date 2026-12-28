@@ -40,7 +40,8 @@ export default function Navbar() {
         ) : (
           <>
             <NavLink to="/favorites">Omiljene</NavLink>
-            {/* key: another user gets a new bell, without the old list. */}
+                          {/* key: another user gets a new bell, without the old list. */}
+            <NavLink to="/my-crossings">Moji prelasci</NavLink>
             <NotificationBell key={user.id} />
                 <NavLink to="/profile">
                     {user.first_name} {user.last_name}

@@ -16,6 +16,7 @@ import RegisterPage from './pages/RegisterPage'
 import TrailDetailPage from './pages/TrailDetailPage'
 import TrailFormPage from './pages/TrailFormPage'
 import TrailsPage from './pages/TrailsPage'
+import MyCrossingsPage from './pages/MyCrossingsPage'
 
 export default function App() {
     return (
@@ -32,6 +33,7 @@ export default function App() {
                         <Route element={<ProtectedRoute />}>
                             <Route path="/favorites" element={<FavoritesPage />} />
                             <Route path="/profile" element={<ProfilePage />} />
+                            <Route path="/my-crossings" element={<MyCrossingsPage />} />
                         </Route>
                         <Route element={<ProtectedRoute roles={['author']} />}>
                             <Route path="/trails/new" element={<TrailFormPage />} />
